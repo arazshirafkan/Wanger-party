@@ -4,6 +4,8 @@ import type {
   ErrorCode,
   GameEvent,
   GameSnapshot,
+  Locale,
+  Reaction,
   RoomCommand,
   RoomSnapshot,
   ServerMessage,
@@ -62,6 +64,7 @@ export class RoomConnection {
     offset: 0,
     closedReason: null,
   }));
+  private reactionListeners = new Set<(seat: string, reaction: Reaction) => void>();
   private ws: WebSocket | null = null;
   private attempt = 0;
   private stopped = false;
@@ -92,6 +95,11 @@ export class RoomConnection {
     const step = this.store.getState().game?.step ?? 0;
     return this.request((id) => ({ t: 'act', id, as, step, action }));
   };
+
+  onReaction(listener: (seat: string, reaction: Reaction) => void): () => void {
+    this.reactionListeners.add(listener);
+    return () => void this.reactionListeners.delete(listener);
+  }
 
   private request(make: (id: string) => ClientMessage): Promise<void> {
     if (this.ws?.readyState !== WebSocket.OPEN) return Promise.reject(new ApiError('OFFLINE', 0));
@@ -169,10 +177,14 @@ export class RoomConnection {
         return this.store.setState({ game: m.game });
       case 'event':
         return this.store.setState((s) => (s.game ? { game: applyEvent(s.game, m.event) } : s));
+      case 'reaction':
+        return this.reactionListeners.forEach((l) => l(m.seat, m.reaction));
       case 'closed':
         return this.store.setState({ status: 'closed', closedReason: m.reason });
     }
   }
 }
-export const roomUrl = (code: string): string =>
-  `${location.origin.replace(/^http/, 'ws')}/ws?room=${encodeURIComponent(code)}`;
+export const roomUrl = (code: string, screen = false): string =>
+  `${location.origin.replace(/^http/, 'ws')}/ws?room=${encodeURIComponent(code)}${screen ? '&screen=1' : ''}`;
+/** `l` picks the language of the link preview, and of the site for someone who has never been here. */
+export const inviteUrl = (code: string, locale: Locale): string => `${location.origin}/room/${code}?l=${locale}`;

@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
+import { SlidersHorizontal } from 'lucide-react';
 import { foldText } from '@wanger/shared';
 import { Button, Card, EmptyState, Select, TextField, cx } from '@wanger/ui';
 import { Async, ButtonLink, CategoryTile, FavoriteButton, GameFacts, GameGrid, Page } from '../components/common.tsx';
@@ -39,60 +40,77 @@ export function Discover() {
     [params, catalog.data],
   );
   const any = t('filter.any');
+  const active = Object.entries(selected).filter(([k, v]) => k !== 'q' && v).length;
+  const [open, setOpen] = useState(false);
   return (
     <Page title={t('nav.games')} intro={t('filter.intro')} wide>
       <Card className="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sm:col-span-2">
-          <TextField
-            type="search"
-            label={t('filter.search')}
-            value={selected.q}
-            onChange={(e) => set('q', e.target.value)}
-            placeholder={t('filter.searchHint')}
+        <div className="flex items-end gap-2 sm:col-span-2">
+          <div className="flex-1">
+            <TextField
+              type="search"
+              label={t('filter.search')}
+              value={selected.q}
+              onChange={(e) => set('q', e.target.value)}
+              placeholder={t('filter.searchHint')}
+            />
+          </div>
+          {/* On a phone the filters would push every game off the screen. */}
+          <Button
+            variant="secondary"
+            className="sm:hidden"
+            aria-expanded={open}
+            aria-controls="filters"
+            onClick={() => setOpen(!open)}
+          >
+            <SlidersHorizontal className="size-5" aria-hidden />
+            {active ? t('filter.active', { count: active }) : t('filter.show')}
+          </Button>
+        </div>
+        <div id="filters" className={cx('gap-4 sm:contents', open ? 'grid grid-cols-2' : 'hidden')}>
+          <Select
+            label={t('filter.category')}
+            value={selected.category}
+            onChange={(e) => set('category', e.target.value)}
+            options={[['', any], ...catalog.categories.map((c) => [c.id, c.name] as const)]}
+          />
+          <Select
+            label={t('filter.players')}
+            value={selected.players}
+            onChange={(e) => set('players', e.target.value)}
+            options={[
+              ['', any],
+              ...[2, 3, 4, 6, 8, 12, 16].map((n) => [String(n), t('filter.playersN', { count: n })] as const),
+            ]}
+          />
+          <Select
+            label={t('filter.time')}
+            value={selected.time}
+            onChange={(e) => set('time', e.target.value)}
+            options={[['', any], ...[10, 20, 30].map((n) => [String(n), t('filter.upTo', { count: n })] as const)]}
+          />
+          <Select
+            label={t('filter.play')}
+            value={selected.play}
+            onChange={(e) => set('play', e.target.value)}
+            options={[
+              ['', any],
+              ...(['individual', 'team', 'cooperative'] as const).map((x) => [x, t(`competition.${x}`)] as const),
+            ]}
+          />
+          <Select
+            label={t('filter.mode')}
+            value={selected.mode}
+            onChange={(e) => set('mode', e.target.value)}
+            options={[['', any], ...(['online', 'shared-device'] as const).map((x) => [x, t(`mode.${x}`)] as const)]}
+          />
+          <Select
+            label={t('filter.age')}
+            value={selected.age}
+            onChange={(e) => set('age', e.target.value)}
+            options={[['', any], ...[6, 10, 13].map((n) => [String(n), t('filter.ageN', { count: n })] as const)]}
           />
         </div>
-        <Select
-          label={t('filter.category')}
-          value={selected.category}
-          onChange={(e) => set('category', e.target.value)}
-          options={[['', any], ...catalog.categories.map((c) => [c.id, c.name] as const)]}
-        />
-        <Select
-          label={t('filter.players')}
-          value={selected.players}
-          onChange={(e) => set('players', e.target.value)}
-          options={[
-            ['', any],
-            ...[2, 3, 4, 6, 8, 12, 16].map((n) => [String(n), t('filter.playersN', { count: n })] as const),
-          ]}
-        />
-        <Select
-          label={t('filter.time')}
-          value={selected.time}
-          onChange={(e) => set('time', e.target.value)}
-          options={[['', any], ...[10, 20, 30].map((n) => [String(n), t('filter.upTo', { count: n })] as const)]}
-        />
-        <Select
-          label={t('filter.play')}
-          value={selected.play}
-          onChange={(e) => set('play', e.target.value)}
-          options={[
-            ['', any],
-            ...(['individual', 'team', 'cooperative'] as const).map((x) => [x, t(`competition.${x}`)] as const),
-          ]}
-        />
-        <Select
-          label={t('filter.mode')}
-          value={selected.mode}
-          onChange={(e) => set('mode', e.target.value)}
-          options={[['', any], ...(['online', 'shared-device'] as const).map((x) => [x, t(`mode.${x}`)] as const)]}
-        />
-        <Select
-          label={t('filter.age')}
-          value={selected.age}
-          onChange={(e) => set('age', e.target.value)}
-          options={[['', any], ...[6, 10, 13].map((n) => [String(n), t('filter.ageN', { count: n })] as const)]}
-        />
       </Card>
       <Async query={catalog}>
         {() => (

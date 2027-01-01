@@ -429,6 +429,14 @@ export function Settings() {
             onChange={(reducedMotion) => set({ reducedMotion })}
           />
           <Switch label={t('settings.sound')} checked={prefs.sound} onChange={(sound) => set({ sound })} />
+          {/* iPhones and most computers cannot vibrate, so the switch would do nothing there. */}
+          {typeof navigator.vibrate === 'function' && (
+            <Switch
+              label={t('settings.vibration')}
+              checked={prefs.vibration}
+              onChange={(vibration) => set({ vibration })}
+            />
+          )}
         </Card>
         {me && !me.isGuest && (
           <>

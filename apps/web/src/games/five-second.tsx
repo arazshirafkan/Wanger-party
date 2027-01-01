@@ -18,7 +18,8 @@ export default function FiveSecond(p: GameProps<View>) {
   const { v, game } = p;
   const mine = v.player === p.me;
   const [answers, setAnswers] = useState(['', '', '']);
-  const canJudge = game.phase === 'judging' && (v.judging === 'host' ? p.isHost : !mine && v.myVote === null);
+  const canJudge =
+    !p.screen && game.phase === 'judging' && (v.judging === 'host' ? p.isHost : !mine && v.myVote === null);
   return (
     <Board>
       <Stage tone="bg-persimmon border-persimmon-deep">

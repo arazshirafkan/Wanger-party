@@ -33,7 +33,8 @@ function Modal({ open, onClose, title, closeLabel, children, className }: Overla
     <dialog
       ref={ref}
       aria-labelledby={id}
-      onClose={onClose}
+      // React passes the event up, so a dialog inside this one must not close both.
+      onClose={(e) => e.target === ref.current && onClose()}
       onClick={(e) => e.target === ref.current && ref.current.close()}
       className={className}
     >

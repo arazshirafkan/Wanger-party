@@ -1,8 +1,9 @@
-import { lazy, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { createBrowserRouter, useRouteError } from 'react-router';
 import { Button } from '@wanger/ui';
 import { Page } from './components/common.tsx';
 import { Shell } from './components/shell.tsx';
+import { reportError } from './lib/errors.ts';
 import { useT } from './lib/i18n.ts';
 import Home from './pages/home.tsx';
 
@@ -17,15 +18,22 @@ const account = () => import('./pages/account.tsx');
 const social = () => import('./pages/social.tsx');
 const cups = () => import('./pages/tournaments.tsx');
 const admin = () => import('./pages/admin.tsx');
+const packs = () => import('./pages/packs.tsx');
 const Info = lazy(() => import('./pages/info.tsx'));
 const PartyNight = lazy(() => import('./pages/party.tsx'));
 const NotFound = lazy(() => import('./pages/not-found.tsx'));
 
 function Crash() {
   const { t } = useT();
-  console.error(useRouteError());
+  const problem = useRouteError();
+  useEffect(() => {
+    console.error(problem);
+    reportError(problem);
+  }, [problem]);
+  // A page that was never opened before is not on this device yet.
+  const offline = !navigator.onLine;
   return (
-    <Page title={t('ui.crash')} intro={t('ui.crashHint')}>
+    <Page title={t(offline ? 'ui.offline' : 'ui.crash')} intro={t(offline ? 'error.OFFLINE' : 'ui.crashHint')}>
       <Button onClick={() => location.reload()}>{t('ui.reload')}</Button>
     </Page>
   );
@@ -33,6 +41,12 @@ function Crash() {
 
 export const createRouter = () =>
   createBrowserRouter([
+    // Without the usual header and footer: a television has nobody to tap them.
+    {
+      path: '/tv/:code?',
+      element: <Suspense fallback={null}>{page(() => import('./pages/tv.tsx'), 'Tv')}</Suspense>,
+      errorElement: <Crash />,
+    },
     {
       element: <Shell />,
       errorElement: <Crash />,
@@ -62,6 +76,8 @@ export const createRouter = () =>
         { path: '/results/:id', element: page(account, 'PastResult') },
         { path: '/achievements', element: page(account, 'Achievements') },
         { path: '/profile', element: page(account, 'Profile') },
+        { path: '/packs', element: page(packs, 'MyPacks') },
+        { path: '/packs/:id', element: page(packs, 'MyPack') },
         { path: '/settings', element: page(account, 'Settings') },
         { path: '/friends', element: page(social, 'Friends') },
         { path: '/groups/:id', element: page(social, 'GroupPage') },

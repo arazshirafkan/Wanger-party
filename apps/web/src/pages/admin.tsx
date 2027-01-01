@@ -16,7 +16,7 @@ import { Badge, Button, Card, Checkbox, cx, Dialog, Select, Spinner, Switch, Tex
 import { Async, Page, Pager } from '../components/common.tsx';
 import { api } from '../lib/api.ts';
 import { useT } from '../lib/i18n.ts';
-import { useGet, useMe, useSend } from '../lib/queries.ts';
+import { useCatalog, useGet, useMe, useSend } from '../lib/queries.ts';
 import NotFound from './not-found.tsx';
 
 const SECTIONS: [string, Permission, () => ReactNode][] = [
@@ -100,15 +100,24 @@ interface OverviewData {
   retention: { eligible: number; returned: number };
   averageGameSeconds: number | null;
   popular: { categoryId: string; n: number }[];
-  daily: { day: string; metric: string; count: number }[];
+  cohorts: { day: number; eligible: number; returned: number }[];
+  activity: { day: string; people: number }[];
+  perGame: { gameId: string; started: number; completed: number; seconds: number | null }[];
+  daily: { day: string; metric: string; dimension: string; count: number; total: number }[];
 }
 function Overview() {
-  const { t, n, clock } = useT();
+  const { t, n, clock, date } = useT();
+  const catalog = useCatalog();
   const q = useGet<OverviewData>('/api/admin/overview', true, 10_000);
   return (
     <Async query={q}>
       {(d) => {
         const sum = (metric: string) => d.daily.filter((x) => x.metric === metric).reduce((s, x) => s + x.count, 0);
+        const closed = d.daily.filter((x) => x.metric === 'room_closed');
+        const roomMinutes = closed.length
+          ? Math.round(closed.reduce((s, x) => s + x.total, 0) / closed.reduce((s, x) => s + x.count, 0))
+          : null;
+        const busiest = Math.max(1, ...d.activity.map((x) => x.people));
         const pct = (a: number, b: number) => (b ? n(a / b, { style: 'percent' }) : '–');
         const facts: [string, string][] = [
           ...Object.entries(d.live).map(([k, v]) => [t(`admin.live.${k}`), n(v)] as [string, string]),
@@ -119,8 +128,9 @@ function Overview() {
           [t('admin.retention'), pct(d.retention.returned, d.retention.eligible)],
           [t('admin.completion'), pct(sum('game_completed'), sum('game_started'))],
           [t('admin.gameLength'), d.averageGameSeconds === null ? '–' : clock(Math.round(d.averageGameSeconds))],
+          [t('admin.roomLength'), roomMinutes === null ? '–' : t('game.minutes', { count: roomMinutes })],
           [t('admin.reconnects'), n(sum('reconnected'))],
-          [t('admin.errors'), n(sum('game_error'))],
+          [t('admin.errors'), n(sum('error'))],
           [t('admin.databaseMs'), n(d.databaseMs)],
           [t('admin.actionMs'), `${n(d.actionMs.p50)} / ${n(d.actionMs.p95)} / ${n(d.actionMs.p99)}`],
           [t('admin.memory'), n(d.memoryMb)],
@@ -138,12 +148,60 @@ function Overview() {
               ))}
             </dl>
             <section>
+              <h2 className="mb-1 text-2xl">{t('admin.comeBack')}</h2>
+              <p className="mb-3 text-sm text-muted">{t('admin.comeBackHint')}</p>
+              <dl className="grid grid-cols-3 gap-3 sm:max-w-xl">
+                {[1, 7, 30].map((day) => {
+                  const c = d.cohorts.find((x) => x.day === day);
+                  return (
+                    <div key={day} className="rounded-2xl bg-surface p-4">
+                      <dt className="text-sm text-muted">{t('admin.afterDays', { count: day })}</dt>
+                      <dd className="font-display text-3xl">{pct(c?.returned ?? 0, c?.eligible ?? 0)}</dd>
+                      <dd className="text-sm text-muted">
+                        {t('admin.ofPeople', { back: n(c?.returned ?? 0), total: n(c?.eligible ?? 0) })}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </section>
+            <section>
+              <h2 className="mb-3 text-2xl">{t('admin.peoplePerDay')}</h2>
+              <ol className="grid max-w-xl gap-1">
+                {d.activity.map((x) => (
+                  <li key={x.day} className="grid grid-cols-[6rem_1fr_3rem] items-center gap-3">
+                    <span>{date(x.day, { month: 'short', day: 'numeric' })}</span>
+                    <span className="h-5 rounded-md bg-sky" style={{ width: `${(x.people / busiest) * 100}%` }} />
+                    <span>{n(x.people)}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            {d.perGame.length > 0 && (
+              <section>
+                <h2 className="mb-3 text-2xl">{t('admin.perGame')}</h2>
+                <Table
+                  label={t('admin.perGame')}
+                  head={[t('cup.game'), t('admin.started'), t('admin.completion'), t('admin.gameLength')]}
+                >
+                  {d.perGame.map((g) => (
+                    <tr key={g.gameId}>
+                      <td>{catalog.game(g.gameId)?.name ?? g.gameId}</td>
+                      <td>{n(g.started)}</td>
+                      <td>{pct(g.completed, g.started)}</td>
+                      <td>{g.seconds === null ? '–' : clock(g.seconds)}</td>
+                    </tr>
+                  ))}
+                </Table>
+              </section>
+            )}
+            <section>
               <h2 className="mb-3 text-2xl">{t('admin.popular')}</h2>
               {d.popular.length ? (
                 <ul className="grid gap-2">
                   {d.popular.map((p) => (
                     <li key={p.categoryId} className="grid grid-cols-[12rem_1fr_3rem] items-center gap-3">
-                      <span className="truncate">{p.categoryId}</span>
+                      <span className="truncate">{catalog.category(p.categoryId)?.name ?? p.categoryId}</span>
                       <span className="h-5 rounded-md bg-pool" style={{ width: `${(p.n / max) * 100}%` }} />
                       <span>{n(p.n)}</span>
                     </li>

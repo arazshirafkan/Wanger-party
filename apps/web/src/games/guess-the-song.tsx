@@ -34,7 +34,7 @@ export default function GuessTheSong(p: GameProps<View>) {
   const [artist, setArtist] = useState('');
   const [picked, setPicked] = useState<{ round: number; text: string } | null>(null);
   const isDj = v.dj === p.me;
-  const canGuess = game.phase === 'listening' && !isDj && !v.iSolved && v.triesLeft > 0;
+  const canGuess = !p.screen && game.phase === 'listening' && !isDj && !v.iSolved && v.triesLeft > 0;
   const guess = async (text: string) => {
     setPicked({ round: game.round, text });
     return p.act({ type: 'guess', text });
@@ -122,7 +122,9 @@ export default function GuessTheSong(p: GameProps<View>) {
         </Panel>
       )}
       {game.phase === 'listening' && v.iSolved && <Note>{t('song.solved')}</Note>}
-      {game.phase === 'listening' && !v.iSolved && !isDj && v.triesLeft < 1 && <Note>{t('song.noTries')}</Note>}
+      {game.phase === 'listening' && !v.iSolved && !isDj && !p.screen && v.triesLeft < 1 && (
+        <Note>{t('song.noTries')}</Note>
+      )}
       {game.phase === 'reveal' ? (
         <>
           <Gained p={p} gained={v.gained} />

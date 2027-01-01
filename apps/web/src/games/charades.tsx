@@ -54,7 +54,7 @@ export default function Charades(p: GameProps<View>) {
             {t('charades.begin')}
           </Button>
         ) : (
-          <Note>{t(p.teamOf(p.me) === v.team ? 'charades.getReadyGuess' : 'charades.rivalsReady')}</Note>
+          !p.screen && <Note>{t(p.teamOf(p.me) === v.team ? 'charades.getReadyGuess' : 'charades.rivalsReady')}</Note>
         ))}
       {game.phase === 'acting' &&
         (acting ? (
@@ -72,7 +72,7 @@ export default function Charades(p: GameProps<View>) {
             </Button>
           </div>
         ) : (
-          <Note>{t(p.teamOf(p.me) === v.team ? 'charades.guessAloud' : 'charades.watchRivals')}</Note>
+          <Note>{t(p.screen || p.teamOf(p.me) === v.team ? 'charades.guessAloud' : 'charades.watchRivals')}</Note>
         ))}
       {v.turn.length > 0 && (
         <Panel title={t('charades.thisTurn')}>

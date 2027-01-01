@@ -97,7 +97,7 @@ function Write({ p }: { p: GameProps<View> }) {
   const filled = v.columns.every((c) => answers[c]?.trim());
   return (
     <>
-      {done ? (
+      {p.screen ? null : done ? (
         <Note>{t('play.waitOthers')}</Note>
       ) : (
         <Panel>

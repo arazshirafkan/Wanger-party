@@ -46,13 +46,25 @@ export function playMelody(notes: string, tempo: number, onEnd: () => void): () 
     for (const v of voices) v.stop();
   };
 }
-/** Short cue. Silent when the player turned sound off. */
-export function cue(kind: 'turn' | 'win'): void {
-  if (!usePrefs.getState().sound) return;
+const CUES = {
+  turn: { notes: ['G5'], buzz: [60] },
+  win: { notes: ['C5', 'E5', 'G5', 'C6'], buzz: [40, 60, 40, 60, 120] },
+  right: { notes: ['E5', 'A5'], buzz: [35] },
+  wrong: { notes: ['E4', 'C4'], buzz: [120, 60, 120] },
+  tick: { notes: ['C6'], buzz: [15] },
+} satisfies Record<string, { notes: string[]; buzz: number[] }>;
+export type Cue = keyof typeof CUES;
+/** Short sound and buzz. Each can be turned off in Settings. */
+export function cue(kind: Cue): void {
+  const { sound, vibration } = usePrefs.getState();
+  const { notes, buzz } = CUES[kind];
+  // Not available on iPhones and most computers.
+  if (vibration && typeof navigator.vibrate === 'function') navigator.vibrate(buzz);
+  if (!sound) return;
   try {
     const ctx = context();
-    const notes = kind === 'win' ? ['C5', 'E5', 'G5', 'C6'] : ['G5'];
-    notes.forEach((x, i) => tone(ctx, frequency(x), ctx.currentTime + i * 0.11, 0.25, 0.12));
+    const length = kind === 'tick' ? 0.07 : 0.25;
+    notes.forEach((x, i) => tone(ctx, frequency(x), ctx.currentTime + i * 0.11, length, kind === 'tick' ? 0.05 : 0.12));
   } catch {
     // Browsers refuse audio before the first tap; a missed cue is harmless.
   }

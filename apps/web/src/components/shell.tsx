@@ -6,6 +6,7 @@ import {
   Gauge,
   History,
   Languages,
+  Layers,
   LogOut,
   Mail,
   Medal,
@@ -103,6 +104,7 @@ function AccountMenu() {
     ['/invitations', Mail, 'nav.invitations'],
     ['/history', History, 'nav.history'],
     ['/achievements', Medal, 'nav.achievements'],
+    ...(me.isGuest ? [] : ([['/packs', Layers, 'packs.title']] as const)),
     ['/settings', Settings, 'nav.settings'],
     ...(me.role !== 'user' ? ([['/admin', Gauge, 'nav.admin']] as const) : []),
   ] as const;

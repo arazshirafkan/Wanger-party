@@ -8,6 +8,25 @@ import { queryClient, useCatalog, useMe } from '../lib/queries.ts';
 import { cue } from '../lib/sound.ts';
 import type { RoomProps } from './commands.ts';
 import { PartyBar } from './lobby.tsx';
+import { ReactionBar } from './reactions.tsx';
+import { ReportButton } from './report.tsx';
+
+type Texts = Pick<ReturnType<typeof useT>, 't' | 'n' | 'list'>;
+function winnerNames(room: RoomProps['room'], game: GameSnapshot, { t, n }: Pick<Texts, 't' | 'n'>): string[] {
+  const r = game.result;
+  if (r?.standings[0]?.kind === 'team')
+    return r.standings.filter((s) => s.rank === 1).map((s) => t('room.team', { team: n(Number(s.id) + 1) }));
+  return r?.winners.map((id) => room.seats.find((s) => s.id === id)?.name ?? t('results.left')) ?? [];
+}
+/** The one sentence that says how it ended. Also used on a shared screen. */
+export function resultTitle(room: RoomProps['room'], game: GameSnapshot, texts: Texts): string {
+  const { t, list } = texts;
+  const r = game.result;
+  if (!r) return t('results.ended');
+  if (r.outcome) return t(`outcome.${r.outcome}`);
+  const names = winnerNames(room, game, texts);
+  return names.length ? t('results.winner', { count: names.length, names: list(names) }) : t('results.noWinner');
+}
 
 export function Results({ room, game, isHost, commands }: RoomProps & { game: GameSnapshot }) {
   const { t, n, list } = useT();
@@ -23,17 +42,8 @@ export function Results({ room, game, isHost, commands }: RoomProps & { game: Ga
   const seat = (id: string) => room.seats.find((s) => s.id === id);
   const label = (s: { id: string; kind: 'player' | 'team' }) =>
     s.kind === 'team' ? t('room.team', { team: n(Number(s.id) + 1) }) : (seat(s.id)?.name ?? t('results.left'));
-  const teamGame = r?.standings[0]?.kind === 'team';
-  const winners = teamGame
-    ? r!.standings.filter((s) => s.rank === 1).map(label)
-    : (r?.winners.map((id) => seat(id)?.name ?? t('results.left')) ?? []);
-  const title = !r
-    ? t('results.ended')
-    : r.outcome
-      ? t(`outcome.${r.outcome}`)
-      : winners.length
-        ? t('results.winner', { count: winners.length, names: list(winners) })
-        : t('results.noWinner');
+  const winners = winnerNames(room, game, { t, n });
+  const title = resultTitle(room, game, { t, n, list });
   const party = room.party;
   return (
     <div className="mx-auto grid max-w-3xl gap-6 px-4 py-8">
@@ -102,6 +112,10 @@ export function Results({ room, game, isHost, commands }: RoomProps & { game: Ga
             {t('nav.tournaments')}
           </ButtonLink>
         )}
+      </div>
+      <div className="grid justify-items-center gap-2">
+        <ReactionBar run={run} />
+        <ReportButton room={room} />
       </div>
       {me?.isGuest && (
         <p className="text-center">

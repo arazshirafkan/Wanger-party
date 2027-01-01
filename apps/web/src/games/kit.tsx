@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, use, useState, type FormEvent, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import type { GameSnapshot, Locale } from '@wanger/shared';
 import { Avatar, Button, cx, TextField } from '@wanger/ui';
@@ -25,7 +25,11 @@ export interface GameProps<V> {
   teamOf: (id: string) => number | null;
   secondsLeft: number | null;
   shared: boolean;
+  /** A television everyone looks at. Nothing can be tapped, and `me` is nobody. */
+  screen?: boolean;
 }
+/** On a shared screen, anything meant for a hand disappears. */
+export const ScreenContext = createContext(false);
 
 /** The coloured tile that carries the one thing everybody should look at. */
 export const Stage = ({
@@ -75,10 +79,11 @@ export function Option({
   mark?: 'right' | 'wrong';
 }) {
   const { t } = useT();
+  const screen = use(ScreenContext);
   return (
     <button
       type="button"
-      disabled={disabled}
+      disabled={disabled || screen}
       aria-pressed={selected}
       onClick={onClick}
       className={cx(
@@ -122,6 +127,8 @@ export function TextEntry({
   variant?: 'primary' | 'secondary';
 }) {
   const [text, setText] = useState('');
+  const screen = use(ScreenContext);
+  if (screen) return null;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const value = text.trim();
@@ -204,6 +211,7 @@ export function Gained({ p, gained }: { p: GameProps<unknown>; gained: Record<st
 }
 export function NextButton({ p, also }: { p: GameProps<unknown>; also?: boolean }) {
   const { t } = useT();
+  if (p.screen) return null;
   if (!p.isHost && !also) return <Note>{t('play.nextSoon')}</Note>;
   return (
     <Button size="lg" className="justify-self-center" loading={p.busy} onClick={() => void p.act({ type: 'next' })}>
@@ -215,6 +223,8 @@ export function NextButton({ p, also }: { p: GameProps<unknown>; also?: boolean 
 export function Secret({ label, children }: { label: string; children: ReactNode }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
+  const screen = use(ScreenContext);
+  if (screen) return null;
   return (
     <div className="grid justify-items-center gap-3">
       {open && <div className="animate-pop">{children}</div>}

@@ -91,7 +91,7 @@ export default function WordChain(p: GameProps<View>) {
         ) : (
           <p className="text-muted">{t('chain.none')}</p>
         )}
-        {v.open && last && !last.struck && last.by !== p.me && !out && (
+        {v.open && !p.screen && last && !last.struck && last.by !== p.me && !out && (
           <Button
             variant="secondary"
             className="justify-self-start"

@@ -79,31 +79,33 @@ export default function MysteryMission(p: GameProps<View>) {
       )}
       {s.kind !== 'choice' && (
         <div className="grid items-start gap-4 md:grid-cols-2">
-          <Panel title={t('mission.yourClues')}>
-            {v.myClues.length ? (
-              <ul className="grid gap-2">
-                {v.myClues.map((c) => (
-                  <li key={c.id} className="grid gap-2 rounded-xl bg-marigold p-3 text-night">
-                    <span>{c.text}</span>
-                    {c.shared ? (
-                      <Badge>{t('mission.shared')}</Badge>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={p.busy}
-                        onClick={() => void p.act({ type: 'share', clue: c.id })}
-                      >
-                        {t('mission.share')}
-                      </Button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted">{t('mission.noClues')}</p>
-            )}
-          </Panel>
+          {!p.screen && (
+            <Panel title={t('mission.yourClues')}>
+              {v.myClues.length ? (
+                <ul className="grid gap-2">
+                  {v.myClues.map((c) => (
+                    <li key={c.id} className="grid gap-2 rounded-xl bg-marigold p-3 text-night">
+                      <span>{c.text}</span>
+                      {c.shared ? (
+                        <Badge>{t('mission.shared')}</Badge>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={p.busy}
+                          onClick={() => void p.act({ type: 'share', clue: c.id })}
+                        >
+                          {t('mission.share')}
+                        </Button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted">{t('mission.noClues')}</p>
+              )}
+            </Panel>
+          )}
           <Panel title={t('mission.board', { shared: n(v.board.length), total: n(s.clueCount) })}>
             <ul className="grid gap-2">
               {v.board.map((c) => (
@@ -113,15 +115,17 @@ export default function MysteryMission(p: GameProps<View>) {
                 </li>
               ))}
             </ul>
-            <Button
-              variant="secondary"
-              className="justify-self-start"
-              disabled={p.busy || v.hintsLeft < 1}
-              onClick={() => void p.act({ type: 'hint' })}
-            >
-              <Lightbulb className="size-5" aria-hidden />
-              {t('mission.hint', { count: v.hintsLeft })}
-            </Button>
+            {!p.screen && (
+              <Button
+                variant="secondary"
+                className="justify-self-start"
+                disabled={p.busy || v.hintsLeft < 1}
+                onClick={() => void p.act({ type: 'hint' })}
+              >
+                <Lightbulb className="size-5" aria-hidden />
+                {t('mission.hint', { count: v.hintsLeft })}
+              </Button>
+            )}
           </Panel>
         </div>
       )}
@@ -139,29 +143,31 @@ export default function MysteryMission(p: GameProps<View>) {
                 </span>
               ))}
             </p>
-            <form
-              className="flex items-end gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void p.act({ type: 'vote', answer: digits });
-              }}
-            >
-              <div className="flex-1">
-                <TextField
-                  label={t('mission.code')}
-                  hint={t('mission.codeHint')}
-                  dir="ltr"
-                  inputMode="numeric"
-                  maxLength={4}
-                  autoComplete="off"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                />
-              </div>
-              <Button type="submit" className="mb-6" disabled={digits.length !== 4} loading={p.busy}>
-                {t('mission.vote')}
-              </Button>
-            </form>
+            {!p.screen && (
+              <form
+                className="flex items-end gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void p.act({ type: 'vote', answer: digits });
+                }}
+              >
+                <div className="flex-1">
+                  <TextField
+                    label={t('mission.code')}
+                    hint={t('mission.codeHint')}
+                    dir="ltr"
+                    inputMode="numeric"
+                    maxLength={4}
+                    autoComplete="off"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                  />
+                </div>
+                <Button type="submit" className="mb-6" disabled={digits.length !== 4} loading={p.busy}>
+                  {t('mission.vote')}
+                </Button>
+              </form>
+            )}
             {[...new Set(Object.values(v.votes))].map((a) => (
               <p key={a} className="flex items-center gap-3">
                 <bdi className="font-display text-2xl">{a}</bdi>
@@ -177,7 +183,7 @@ export default function MysteryMission(p: GameProps<View>) {
                 <button
                   key={o.id}
                   type="button"
-                  disabled={out || p.busy}
+                  disabled={p.screen || out || p.busy}
                   aria-pressed={mine === o.id}
                   onClick={() => void p.act({ type: 'vote', answer: o.id })}
                   className={cx(

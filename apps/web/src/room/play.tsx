@@ -22,6 +22,7 @@ import { cue } from '../lib/sound.ts';
 import { COVER_EACH_PHASE, GAME_UI, OPEN_ENDED, OPEN_GAMES, OPEN_PHASES } from '../games/index.ts';
 import type { Action, GameProps } from '../games/kit.tsx';
 import { TEAM_TILE, type RoomProps } from './commands.ts';
+import { ReportButton } from './report.tsx';
 
 /**
  * Which of this device's seats should hold it next. Stays put while the current
@@ -32,6 +33,16 @@ export function nextSeat(current: string, mine: readonly string[], pending: read
   const from = mine.indexOf(current);
   const order = [...mine.slice(from + 1), ...mine.slice(0, from + 1)];
   return order.find((s) => pending.includes(s)) ?? current;
+}
+
+const LAST_SECONDS = 5;
+/** Right or wrong, told from the scores, so every game with points gets it without extra work. */
+export function feedback(before: GameSnapshot, now: GameSnapshot, mine: readonly string[]): 'right' | 'wrong' | null {
+  if (before.sessionId !== now.sessionId || before.step === now.step) return null;
+  const gain = (id: string) => (now.scores[id] ?? 0) - (before.scores[id] ?? 0);
+  if (mine.some((id) => gain(id) > 0)) return 'right';
+  const roundOver = now.status === 'ROUND_COMPLETED' && before.status !== 'ROUND_COMPLETED';
+  return roundOver && Object.keys(now.scores).some((id) => gain(id) > 0) ? 'wrong' : null;
 }
 
 export function Play({
@@ -68,9 +79,20 @@ export function Play({
     if (myTurn) cue('turn');
   }, [myTurn, game.round]);
 
+  const before = useRef(game);
+  useEffect(() => {
+    const kind = feedback(before.current, game, mine);
+    before.current = game;
+    if (kind) cue(kind);
+  }, [game, mine]);
   const paused = game.status === 'PAUSED';
   const starting = game.status === 'STARTING';
   const left = useCountdown(paused ? null : game.deadline, offset);
+  // Only for whoever still has something to do; the rest can relax.
+  const hurry = myTurn && left !== null && left > 0 && left <= LAST_SECONDS ? left : null;
+  useEffect(() => {
+    if (hurry) cue('tick');
+  }, [hurry]);
   const meta = catalog.game(game.gameId);
   const Ui = GAME_UI[game.gameId];
   const person = (id: string) => room.seats.find((s) => s.id === id);
@@ -232,6 +254,9 @@ export function Play({
         closeLabel={t('ui.close')}
       >
         <Scoreboard room={room} game={game} />
+        <div className="mt-6">
+          <ReportButton room={room} />
+        </div>
       </Drawer>
       <Dialog
         open={panel === 'end'}

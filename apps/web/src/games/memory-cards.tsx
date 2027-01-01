@@ -81,49 +81,52 @@ export default function MemoryCards(p: GameProps<View>) {
         )}
         {v.mode === 'race' && (v.done ? t('memory.finished', { count: v.moves }) : t('memory.race'))}
       </div>
-      <div
-        className={cx(
-          'mx-auto grid w-full gap-2 sm:gap-3',
-          v.cards.length <= 16
-            ? 'max-w-lg grid-cols-4'
-            : v.cards.length <= 24
-              ? 'max-w-3xl grid-cols-4 sm:grid-cols-6'
-              : 'max-w-4xl grid-cols-6 sm:grid-cols-9',
-        )}
-      >
-        {v.cards.map((c, i) => {
-          const face = c.face === null ? null : FACES[c.face % FACES.length]!;
-          const Icon = face?.[1];
-          return (
-            <button
-              key={i}
-              type="button"
-              data-card={i}
-              disabled={!playable || c.face !== null || p.busy}
-              onClick={() => void p.act({ type: 'flip', card: i })}
-              aria-label={t(face ? 'memory.open' : 'memory.closed', {
-                index: n(i + 1),
-                face: face ? t(`face.${face[0]}`) : '',
-              })}
-              className={cx(
-                'grid aspect-square place-items-center rounded-xl border-b-4 transition',
-                face
-                  ? `${TONES[c.face! % TONES.length]} animate-pop border-night/40 text-night`
-                  : 'border-night bg-pool-deep text-white enabled:hover:-translate-y-1',
-                c.matched && 'opacity-45',
-              )}
-            >
-              {Icon ? (
-                <Icon className="size-3/5" aria-hidden />
-              ) : (
-                <span className="font-display text-2xl opacity-60" aria-hidden>
-                  W
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {/* In a race everyone has their own board, so a shared screen shows only the progress. */}
+      {!(p.screen && v.mode === 'race') && (
+        <div
+          className={cx(
+            'mx-auto grid w-full gap-2 sm:gap-3',
+            v.cards.length <= 16
+              ? 'max-w-lg grid-cols-4'
+              : v.cards.length <= 24
+                ? 'max-w-3xl grid-cols-4 sm:grid-cols-6'
+                : 'max-w-4xl grid-cols-6 sm:grid-cols-9',
+          )}
+        >
+          {v.cards.map((c, i) => {
+            const face = c.face === null ? null : FACES[c.face % FACES.length]!;
+            const Icon = face?.[1];
+            return (
+              <button
+                key={i}
+                type="button"
+                data-card={i}
+                disabled={!playable || c.face !== null || p.busy}
+                onClick={() => void p.act({ type: 'flip', card: i })}
+                aria-label={t(face ? 'memory.open' : 'memory.closed', {
+                  index: n(i + 1),
+                  face: face ? t(`face.${face[0]}`) : '',
+                })}
+                className={cx(
+                  'grid aspect-square place-items-center rounded-xl border-b-4 transition',
+                  face
+                    ? `${TONES[c.face! % TONES.length]} animate-pop border-night/40 text-night`
+                    : 'border-night bg-pool-deep text-white enabled:hover:-translate-y-1',
+                  c.matched && 'opacity-45',
+                )}
+              >
+                {Icon ? (
+                  <Icon className="size-3/5" aria-hidden />
+                ) : (
+                  <span className="font-display text-2xl opacity-60" aria-hidden>
+                    W
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {v.progress && (
         <ul className="grid gap-2">
           {Object.entries(v.progress).map(([id, x]) => (

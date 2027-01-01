@@ -87,7 +87,7 @@ export default function WhoAmI(p: GameProps<View>) {
             <p>{t('play.waitOthers')}</p>
           ) : v.myVote ? (
             <p className="font-semibold">{t('play.youAnswered', { answer: t(`reply.${v.myVote}`) })}</p>
-          ) : (
+          ) : p.screen ? null : (
             <div className="grid w-full max-w-lg grid-cols-3 gap-2 text-ink">
               {(['yes', 'no', 'maybe'] as const).map((reply) => (
                 <Option key={reply} disabled={p.busy} onClick={() => void p.act({ type: 'reply', reply })}>

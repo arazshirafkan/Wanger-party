@@ -35,9 +35,12 @@ export default function Info({ id }: { id: InfoId }) {
             <p className="text-muted">{t('info.contact.noEmail')}</p>
           ))}
         {id === 'help' && (
-          <ButtonLink to="/games" className="justify-self-start">
-            {t('home.browse')}
-          </ButtonLink>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink to="/games">{t('home.browse')}</ButtonLink>
+            <ButtonLink to="/tv" variant="secondary">
+              {t('tv.title')}
+            </ButtonLink>
+          </div>
         )}
       </div>
     </Page>

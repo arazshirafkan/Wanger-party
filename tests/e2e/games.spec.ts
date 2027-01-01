@@ -235,7 +235,15 @@ test('covers every published game', () => {
 
 for (const [id, plan] of Object.entries(plans))
   test(`plays ${id} to the end`, async ({ device }) => {
-    const { pages } = await table(device, id, NAMES.slice(0, plan.players), plan.config);
+    const { code, pages } = await table(device, id, NAMES.slice(0, plan.players), plan.config);
+    // A television watches every game. It has no account and nothing to press.
+    const tv = await device();
+    await tv.goto(`/tv/${code}`);
+    await expect(tv.getByTestId('room-code')).toHaveText(code);
+    // The melody is the exception: the television is the best loudspeaker in the room.
+    const controls = tv
+      .locator('main')
+      .locator('button:enabled:not([aria-label*=melody]), input:enabled, textarea:enabled, select:enabled');
     await start(pages);
     // Something that vanishes while a player looks at it is not waited for long, and only costs them
     // that look. A game that is really stuck still fails through the idle limit below.
@@ -251,6 +259,8 @@ for (const [id, plan] of Object.entries(plans))
       for (const p of pages) acted = (await look(p)) || acted;
       if (acted) idle = Date.now();
       else await pages[0]!.waitForTimeout(60);
+      if (!(await result(pages[0]!).isVisible()))
+        expect(await controls.allInnerTexts(), 'controls on the television').toEqual([]);
       expect(Date.now() - idle, 'nobody could do anything').toBeLessThan(40_000);
     }
     for (const p of pages) p.context().setDefaultTimeout(15_000);
@@ -258,6 +268,7 @@ for (const [id, plan] of Object.entries(plans))
       await expect(result(p)).toBeVisible();
       await expect(result(p)).not.toHaveText('Game ended');
     }
+    await expect(result(tv)).toHaveText(await result(pages[0]!).innerText());
     await expect(pages[0]!.getByRole('list', { name: 'Results' }).getByRole('listitem').first()).toBeVisible();
     await button(pages[0]!, 'Play again').click();
     await Promise.all(pages.map((p) => expect(p.getByText('Get ready', { exact: true })).toBeVisible()));

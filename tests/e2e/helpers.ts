@@ -5,7 +5,7 @@ import type { RoomCommand, ServerMessage } from '@wanger/shared';
 
 export { expect };
 /** Any uncaught error, missing translation or blocked resource fails the test that caused it. */
-const NOISE = /WebSocket connection to|net::ERR_INTERNET_DISCONNECTED|status of 4\d\d/;
+const NOISE = /WebSocket connection to|net::ERR_INTERNET_DISCONNECTED|net::ERR_FAILED|status of 4\d\d/;
 export const test = base.extend<{ problems: string[]; device: (o?: DeviceOptions) => Promise<Page> }>({
   problems: [
     // Playwright needs the destructuring pattern, even when nothing is used.

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
-import { CATEGORY_IDS } from '@wanger/shared';
+import { CATEGORY_IDS, type AudienceAge } from '@wanger/shared';
 import { Button, Card, Choices, EmptyState, IconButton, MultiChoices, Stepper } from '@wanger/ui';
 import { Page } from '../components/common.tsx';
 import { GameCover } from '../components/covers.tsx';
@@ -160,6 +160,7 @@ export default function PartyNight() {
               <CreateRoomButton
                 size="lg"
                 label={t('party.start')}
+                audienceAge={Number(minAge) as AudienceAge}
                 before={() => sessionStorage.setItem(KEY, JSON.stringify(plan))}
               />
             </div>

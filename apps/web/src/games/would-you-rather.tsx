@@ -24,7 +24,7 @@ export default function WouldYouRather(p: GameProps<View>) {
             <button
               key={i}
               type="button"
-              disabled={v.mine !== null || v.counts !== null || p.busy}
+              disabled={p.screen || v.mine !== null || v.counts !== null || p.busy}
               aria-pressed={v.mine === i}
               onClick={() => void p.act({ type: 'vote', option: i })}
               className={cx(

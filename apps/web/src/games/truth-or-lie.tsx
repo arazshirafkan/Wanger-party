@@ -26,7 +26,7 @@ export default function TruthOrLie(p: GameProps<View>) {
           <h2 className="text-3xl">{t('tol.write')}</h2>
           <p>{t('tol.writeHint')}</p>
         </Stage>
-        {v.mine ? (
+        {p.screen ? null : v.mine ? (
           <Note>{t('play.waitOthers')}</Note>
         ) : (
           <Panel>

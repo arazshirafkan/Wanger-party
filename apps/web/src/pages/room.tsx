@@ -11,6 +11,7 @@ import { queryClient, useCatalog, useGet, useMe, useSend, type RoomCard } from '
 import { RoomConnection, roomUrl } from '../lib/room.ts';
 import { Lobby } from '../room/lobby.tsx';
 import { Play } from '../room/play.tsx';
+import { ReactionLayer } from '../room/reactions.tsx';
 import { Results } from '../room/results.tsx';
 import { useRoomCommands } from '../room/commands.ts';
 import { takePlan } from './party.tsx';
@@ -160,6 +161,7 @@ function Live({ code, conn }: { code: string; conn: RoomConnection }) {
       ) : (
         <Play key={game.sessionId} {...props} game={game} act={conn.act} />
       )}
+      <ReactionLayer conn={conn} name={(id) => room.seats.find((s) => s.id === id)?.name ?? ''} />
     </>
   );
 }

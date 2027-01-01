@@ -50,6 +50,17 @@ export function useTitle(title: string) {
   }, [title]);
 }
 
+/** Changes every few seconds, so a waiting screen teaches the rules while people arrive. */
+export function useRotation(count: number, ms = 6000): number {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (count < 2) return;
+    const timer = setInterval(() => setI((x) => x + 1), ms);
+    return () => clearInterval(timer);
+  }, [count, ms]);
+  return count ? i % count : 0;
+}
+
 /** One place for loading, failure and retry, so no page forgets a state. */
 export function Async<T>({
   query,

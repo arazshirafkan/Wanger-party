@@ -11,10 +11,18 @@ import {
   Share2,
   Shuffle,
   Smartphone,
+  Tv,
   UserPlus,
   WifiOff,
 } from 'lucide-react';
-import { AVATARS, ROOM_LIMITS, type Avatar as AvatarId, type RoomSeat } from '@wanger/shared';
+import {
+  AUDIENCE_AGES,
+  AVATARS,
+  ROOM_LIMITS,
+  type AudienceAge,
+  type Avatar as AvatarId,
+  type RoomSeat,
+} from '@wanger/shared';
 import {
   Avatar,
   Badge,
@@ -29,17 +37,21 @@ import {
   Select,
   Stepper,
   Switch,
-  TextArea,
   TextField,
   useToast,
 } from '@wanger/ui';
-import { CopyButton } from '../components/common.tsx';
+import { CopyButton, useRotation } from '../components/common.tsx';
 import { ConfigForm } from '../components/config-form.tsx';
 import { GameCover } from '../components/covers.tsx';
 import { AvatarPicker } from '../components/guest.tsx';
+import { QrCode } from '../components/qr.tsx';
 import { api } from '../lib/api.ts';
 import { useT } from '../lib/i18n.ts';
 import { queryClient, useCatalog, useConfig, useGet, useMe, useSend, type Person } from '../lib/queries.ts';
+import { inviteUrl } from '../lib/room.ts';
+import type { PackSummary } from '../pages/packs.tsx';
+import { ReactionBar } from './reactions.tsx';
+import { ReportDialog } from './report.tsx';
 import { TEAM_TILE, type RoomProps } from './commands.ts';
 
 export function Lobby({ room, isHost, commands }: RoomProps) {
@@ -66,12 +78,7 @@ export function Lobby({ room, isHost, commands }: RoomProps) {
     void queryClient.invalidateQueries({ queryKey: ['/api/rooms/mine'] });
     void navigate('/');
   };
-  const invite = () => {
-    const url = `${location.origin}/room/${room.code}`;
-    if (navigator.share)
-      void navigator.share({ title: 'Wanger Party', text: t('room.shareText'), url }).catch(() => undefined);
-    else setDialog('invite');
-  };
+  const url = inviteUrl(room.code, room.locale);
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <h1 className="sr-only">{room.name || t('room.title', { code: room.code })}</h1>
@@ -85,18 +92,28 @@ export function Lobby({ room, isHost, commands }: RoomProps) {
                   {room.code}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2 text-ink">
-                <Button variant="secondary" onClick={invite}>
-                  <Share2 className="size-5" aria-hidden />
+              <button
+                type="button"
+                onClick={() => setDialog('invite')}
+                className="grid justify-items-center gap-1 rounded-2xl bg-white p-2 font-semibold text-night active:translate-y-0.5"
+              >
+                <QrCode value={url} label={t('room.qrLabel')} className="w-24 sm:w-28" />
+                <span className="inline-flex items-center gap-1.5">
+                  <Share2 className="size-4" aria-hidden />
                   {t('room.invite')}
-                </Button>
-              </div>
+                </span>
+              </button>
             </div>
             <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
               {t(`room.${room.visibility}`)}
               {room.locked && (
                 <span className="inline-flex items-center gap-1">
                   <Lock className="size-4" aria-hidden /> {t('room.locked')}
+                </span>
+              )}
+              {room.screens > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Tv className="size-4" aria-hidden /> {t('room.screens', { count: room.screens })}
                 </span>
               )}
               <span>{t('room.contentIn', { language: room.locale === 'fa' ? 'فارسی' : 'English' })}</span>
@@ -158,6 +175,9 @@ export function Lobby({ room, isHost, commands }: RoomProps) {
                 )}
               <FriendInvite code={room.code} />
             </div>
+            <div className="mt-3">
+              <ReactionBar run={run} />
+            </div>
           </section>
         </div>
 
@@ -184,6 +204,12 @@ export function Lobby({ room, isHost, commands }: RoomProps) {
                       )}
                     </div>
                   </div>
+                  {game.minAge > room.audienceAge && (
+                    <p role="status" className="rounded-xl bg-marigold p-3 font-medium text-night">
+                      {t('room.tooYoung', { age: n(game.minAge) })}
+                    </p>
+                  )}
+                  {!isHost && <Tips key={game.id} rules={game.rules} />}
                   <details className="group" open={isHost}>
                     <summary className="min-h-11 content-center font-display text-xl">{t('room.gameSettings')}</summary>
                     <div className="pt-2">
@@ -264,11 +290,33 @@ export function Lobby({ room, isHost, commands }: RoomProps) {
         closeLabel={t('ui.close')}
       >
         <div className="grid gap-4">
-          <p>{t('room.inviteHint')}</p>
-          <p dir="ltr" className="rounded-xl bg-sunken p-3 break-all">{`${location.origin}/room/${room.code}`}</p>
+          <p>{t(room.locked ? 'room.lockHint' : 'room.inviteHint')}</p>
+          <QrCode value={url} label={t('room.qrLabel')} className="w-56 justify-self-center rounded-xl" />
+          <p dir="ltr" className="rounded-xl bg-sunken p-3 text-center break-all">
+            {url}
+          </p>
           <div className="flex flex-wrap gap-2">
-            <CopyButton value={`${location.origin}/room/${room.code}`} label={t('room.copyLink')} />
+            {typeof navigator.share === 'function' && (
+              <Button
+                onClick={() =>
+                  void navigator.share({ title: 'Wanger Party', text: t('room.shareText'), url }).catch(() => undefined)
+                }
+              >
+                <Share2 className="size-5" aria-hidden />
+                {t('room.share')}
+              </Button>
+            )}
+            <CopyButton value={url} label={t('room.copyLink')} />
             <CopyButton value={room.code} label={t('room.copyCode')} />
+          </div>
+          <div className="grid gap-1 border-t-2 border-line pt-4">
+            <h3 className="flex items-center gap-2 text-xl">
+              <Tv className="size-5" aria-hidden />
+              {t('tv.title')}
+            </h3>
+            <p>
+              {t('tv.how')} <bdi dir="ltr" className="font-semibold">{`${location.host}/tv`}</bdi>
+            </p>
           </div>
         </div>
       </Dialog>
@@ -447,45 +495,6 @@ function SeatRow({
   );
 }
 
-function ReportDialog({ roomCode, seat, onClose }: { roomCode: string; seat: RoomSeat; onClose: () => void }) {
-  const { t } = useT();
-  const [reason, setReason] = useState('harassment');
-  const [details, setDetails] = useState('');
-  const send = useSend(() => api('POST', '/api/reports', { roomCode, seatId: seat.id, reason, details }), {
-    done: t('report.sent'),
-    onSuccess: onClose,
-  });
-  return (
-    <Dialog open onClose={onClose} title={t('report.name', { name: seat.name })} closeLabel={t('ui.close')}>
-      <form
-        className="grid gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send.mutate();
-        }}
-      >
-        <Select
-          label={t('report.reason')}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          options={(['harassment', 'inappropriate-text', 'cheating', 'child-safety', 'spam', 'other'] as const).map(
-            (r) => [r, t(`report.${r}`)],
-          )}
-        />
-        <TextArea
-          label={t('report.details')}
-          maxLength={1000}
-          value={details}
-          onChange={(e) => setDetails(e.target.value)}
-        />
-        <Button type="submit" loading={send.isPending}>
-          {t('report.send')}
-        </Button>
-      </form>
-    </Dialog>
-  );
-}
-
 function FriendInvite({ code }: { code: string }) {
   const { t } = useT();
   const { me } = useMe();
@@ -562,6 +571,49 @@ function GamePicker({
   );
 }
 
+/** The rules one at a time, for people who are waiting anyway. */
+function Tips({ rules }: { rules: string[] }) {
+  const { t } = useT();
+  const i = useRotation(rules.length);
+  return (
+    <div className="min-h-24 rounded-xl bg-sunken p-4">
+      <p className="text-sm font-semibold text-muted">{t('room.goodToKnow')}</p>
+      <p key={i} className="animate-rise text-lg">
+        {rules[i]}
+      </p>
+    </div>
+  );
+}
+
+/** The host's own question packs. Only the ones in the room's language can be used. */
+function PackSwitches({ room }: { room: RoomProps['room'] }) {
+  const { t } = useT();
+  const { me } = useMe();
+  const q = useGet<{ items: PackSummary[] }>('/api/packs', Boolean(me && !me.isGuest));
+  const save = useSend((packs: string[]) => api('PUT', `/api/rooms/${room.code}/packs`, { packs }));
+  const usable = q.data?.items.filter((p) => p.locale === room.locale && p.items > 0) ?? [];
+  return (
+    <fieldset className="grid gap-3">
+      <legend className="mb-1 font-semibold">{t('packs.title')}</legend>
+      {usable.map((p) => (
+        <Switch
+          key={p.id}
+          label={p.name}
+          hint={`${t(`admin.packKind.${p.kind}`)} · ${t('packs.count', { count: p.items })}`}
+          checked={room.packs.includes(p.id)}
+          onChange={(on) => save.mutate(on ? [...room.packs, p.id] : room.packs.filter((x) => x !== p.id))}
+        />
+      ))}
+      <p className="text-sm text-muted">
+        {t(usable.length ? 'packs.roomHint' : 'packs.roomNone')}{' '}
+        <a href="/packs" target="_blank" rel="noopener" className="font-semibold text-link underline">
+          {t('packs.manage')}
+        </a>
+      </p>
+    </fieldset>
+  );
+}
+
 function RoomSettings({ room, run }: { room: RoomProps['room']; run: Run }) {
   const { t, n } = useT();
   const config = useConfig();
@@ -615,6 +667,20 @@ function RoomSettings({ room, run }: { room: RoomProps['room']; run: Run }) {
         ]}
       />
       <p className="text-sm text-muted">{t('room.contentLanguageHint')}</p>
+      <Choices
+        label={t('room.audience')}
+        value={String(room.audienceAge)}
+        onChange={(age) => void run({ type: 'settings', audienceAge: Number(age) as AudienceAge })}
+        options={AUDIENCE_AGES.map((a) => [String(a), t('filter.ageN', { count: a })])}
+      />
+      <p className="text-sm text-muted">{t('room.audienceHint')}</p>
+      <PackSwitches room={room} />
+      {room.screens > 0 && (
+        <Button variant="secondary" onClick={() => void run({ type: 'disconnect-screens' })}>
+          <Tv className="size-5" aria-hidden />
+          {t('room.disconnectScreens', { count: room.screens })}
+        </Button>
+      )}
     </div>
   );
 }

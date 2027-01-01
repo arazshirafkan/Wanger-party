@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
+import type { AudienceAge } from '@wanger/shared';
 import { Button, Dialog } from '@wanger/ui';
 import { api } from '../lib/api.ts';
 import { useT } from '../lib/i18n.ts';
@@ -13,6 +14,7 @@ export function CreateRoomButton({
   size,
   variant,
   before,
+  audienceAge,
 }: {
   gameId?: string;
   label?: string;
@@ -20,19 +22,28 @@ export function CreateRoomButton({
   variant?: 'night';
   /** Stored for the room page, e.g. a party plan to start with. */
   before?: () => void;
+  audienceAge?: AudienceAge;
 }) {
   const { t, locale } = useT();
   const { me } = useMe();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const guest = useGuest();
-  const create = useSend(() => api<{ code: string }>('POST', '/api/rooms', { locale, ...(gameId && { gameId }) }), {
-    refresh: ['/api/rooms'],
-    onSuccess: ({ code }) => {
-      before?.();
-      void navigate(`/room/${code}`);
+  const create = useSend(
+    () =>
+      api<{ code: string }>('POST', '/api/rooms', {
+        locale,
+        ...(gameId && { gameId }),
+        ...(audienceAge && { audienceAge }),
+      }),
+    {
+      refresh: ['/api/rooms'],
+      onSuccess: ({ code }) => {
+        before?.();
+        void navigate(`/room/${code}`);
+      },
     },
-  });
+  );
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (await guest.enter()) create.mutate();

@@ -89,7 +89,7 @@ export default function Mafia(p: GameProps<View>) {
       {game.phase === 'roles' && (
         <>
           <Stage tone="bg-plum border-plum-deep">
-            <h2 className="text-4xl">{t('mafia.rolesTitle')}</h2>
+            <h2 className="text-4xl">{t(p.screen ? 'mafia.rolesScreen' : 'mafia.rolesTitle')}</h2>
             <p>{t('mafia.composition', { count: v.mafiaCount, total: n(v.alive.length) })}</p>
           </Stage>
           <Secret label={t('mafia.showRole')}>
@@ -105,7 +105,7 @@ export default function Mafia(p: GameProps<View>) {
               {t('mafia.understood')}
             </Button>
           ) : (
-            <Note>{t('play.waitOthers')}</Note>
+            !p.screen && <Note>{t('play.waitOthers')}</Note>
           )}
         </>
       )}
@@ -116,7 +116,7 @@ export default function Mafia(p: GameProps<View>) {
             <Moon className="size-12 text-marigold" aria-hidden />
             <h2 className="text-4xl">{t('mafia.night', { day: n(game.round) })}</h2>
           </Stage>
-          {v.dead ? (
+          {p.screen ? null : v.dead ? (
             <Note>{t('mafia.youAreDead')}</Note>
           ) : v.myNight !== null ? (
             <Note>{t('mafia.asleep')}</Note>
@@ -189,7 +189,7 @@ export default function Mafia(p: GameProps<View>) {
           <Stage tone="bg-persimmon border-persimmon-deep">
             <h2 className="text-4xl">{t('mafia.voteTitle')}</h2>
           </Stage>
-          {v.dead ? (
+          {p.screen ? null : v.dead ? (
             <Note>{t('mafia.youAreDead')}</Note>
           ) : v.myVote !== null ? (
             <Note>{t('play.waitOthers')}</Note>
@@ -256,17 +256,19 @@ export default function Mafia(p: GameProps<View>) {
       )}
       {game.phase !== 'roles' && (
         <div className="grid items-start gap-4 md:grid-cols-2">
-          <Panel title={t('mafia.secrets')}>
-            <Secret label={t('mafia.showRole')}>
-              <div className="grid justify-items-center gap-2">
-                <RoleCard role={v.role} />
-                {v.partners.length > 0 && <p>{t('mafia.partners', { names: v.partners.map(p.name).join('، ') })}</p>}
-                {v.findings.map((f) => (
-                  <p key={f.target}>{t(f.mafia ? 'mafia.isMafia' : 'mafia.notMafia', { name: p.name(f.target) })}</p>
-                ))}
-              </div>
-            </Secret>
-          </Panel>
+          {!p.screen && (
+            <Panel title={t('mafia.secrets')}>
+              <Secret label={t('mafia.showRole')}>
+                <div className="grid justify-items-center gap-2">
+                  <RoleCard role={v.role} />
+                  {v.partners.length > 0 && <p>{t('mafia.partners', { names: v.partners.map(p.name).join('، ') })}</p>}
+                  {v.findings.map((f) => (
+                    <p key={f.target}>{t(f.mafia ? 'mafia.isMafia' : 'mafia.notMafia', { name: p.name(f.target) })}</p>
+                  ))}
+                </div>
+              </Secret>
+            </Panel>
+          )}
           {v.log.length > 0 && (
             <Panel title={t('mafia.story')}>
               <ol className="grid gap-1">

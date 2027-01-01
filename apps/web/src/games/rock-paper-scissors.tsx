@@ -48,25 +48,27 @@ export default function RockPaperScissors(p: GameProps<View>) {
   return (
     <Board>
       <h2 className="text-center text-4xl">{t(v.mine ? 'rps.chosen' : 'rps.choose')}</h2>
-      <div className="grid grid-cols-3 gap-3">
-        {HANDS.map(([h, Icon, tone]) => (
-          <button
-            key={h}
-            type="button"
-            disabled={v.mine !== null || p.busy}
-            aria-pressed={v.mine === h}
-            onClick={() => void p.act({ type: 'throw', hand: h })}
-            className={cx(
-              'grid min-h-44 place-items-center content-center gap-3 rounded-tile border-b-8 text-night transition enabled:hover:-translate-y-1 active:translate-y-1',
-              tone,
-              v.mine && v.mine !== h && 'opacity-35',
-            )}
-          >
-            <Icon className="size-16 sm:size-20" aria-hidden />
-            <span className="font-display text-2xl">{t(`rps.${h}`)}</span>
-          </button>
-        ))}
-      </div>
+      {!p.screen && (
+        <div className="grid grid-cols-3 gap-3">
+          {HANDS.map(([h, Icon, tone]) => (
+            <button
+              key={h}
+              type="button"
+              disabled={v.mine !== null || p.busy}
+              aria-pressed={v.mine === h}
+              onClick={() => void p.act({ type: 'throw', hand: h })}
+              className={cx(
+                'grid min-h-44 place-items-center content-center gap-3 rounded-tile border-b-8 text-night transition enabled:hover:-translate-y-1 active:translate-y-1',
+                tone,
+                v.mine && v.mine !== h && 'opacity-35',
+              )}
+            >
+              <Icon className="size-16 sm:size-20" aria-hidden />
+              <span className="font-display text-2xl">{t(`rps.${h}`)}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <Progressed p={p} done={v.chosen} />
     </Board>
   );

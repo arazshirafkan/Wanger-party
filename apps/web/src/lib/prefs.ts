@@ -6,8 +6,14 @@ export interface Prefs {
   theme: 'system' | 'light' | 'dark';
   reducedMotion: boolean;
   sound: boolean;
+  vibration: boolean;
 }
 const KEY = 'wanger.prefs';
+/** An invitation names its language, which beats guessing from the browser. */
+function linkLocale(): Locale | null {
+  const l = new URLSearchParams(location.search).get('l');
+  return isLocale(l) ? l : null;
+}
 function load(): Prefs {
   let saved: Partial<Prefs> = {};
   try {
@@ -16,10 +22,11 @@ function load(): Prefs {
     // Storage can be blocked; defaults still work for this visit.
   }
   return {
-    locale: isLocale(saved.locale) ? saved.locale : /^fa/i.test(navigator.language) ? 'fa' : 'en',
+    locale: isLocale(saved.locale) ? saved.locale : (linkLocale() ?? (/^fa/i.test(navigator.language) ? 'fa' : 'en')),
     theme: saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : 'system',
     reducedMotion: saved.reducedMotion === true,
     sound: saved.sound !== false,
+    vibration: saved.vibration !== false,
   };
 }
 export const usePrefs = create<Prefs>(load);
