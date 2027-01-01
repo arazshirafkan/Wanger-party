@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MELODIES } from '../../packages/game-engine/src/games/melodies.ts';
 import { codeOf, Table } from './harness.ts';
 
 const json = (x: unknown) => JSON.stringify(x);
@@ -119,6 +120,61 @@ describe('mafia', () => {
     sleepAll(t, { [m]: town[0]! });
     vote(t, town[1]!);
     expect(t.runner.result()).toMatchObject({ outcome: 'mafia', winners: [m] });
+  });
+  it('hides the godfather from the detective, and deals one only beside another mafia member', () => {
+    const t = start(7, { godfather: true });
+    const [boss] = byRole(t, 'godfather') as [string];
+    const [other] = byRole(t, 'mafia') as [string];
+    const [det] = byRole(t, 'detective') as [string];
+    expect(t.view(boss).partners).toEqual([other]);
+    expect(t.view(other).partners).toEqual([boss]);
+    expect(t.view(boss).mafiaCount).toBe(2);
+    expect(codeOf(() => t.act(boss, { type: 'night', target: other }))).toBe('INVALID_TARGET');
+    sleepAll(t, { [det]: boss });
+    expect(t.view(det).findings).toEqual([{ target: boss, mafia: false }]);
+    vote(t, other);
+    expect(t.runner.isOver).toBe(false);
+    t.runner.skip(t.now);
+    sleepAll(t, {});
+    vote(t, boss);
+    expect(t.runner.result()).toMatchObject({ outcome: 'town' });
+    expect(byRole(start(7, { godfather: true, mafiaCount: '1' }), 'godfather')).toEqual([]);
+  });
+  it('gives the sniper one bullet that must not be wasted on the innocent', () => {
+    const t = start(8, { sniper: true });
+    const [sniper] = byRole(t, 'sniper') as [string];
+    const [m1, m2] = byRole(t, 'mafia') as [string, string];
+    const victim = byRole(t, 'citizen')[0]!;
+    sleepAll(t, { [sniper]: m1, [m2]: victim });
+    expect(t.state.order).not.toContain(m1);
+    expect(t.state.order).not.toContain(victim);
+    expect(t.view(m2).log.filter((l: { kind: string }) => l.kind === 'killed')).toHaveLength(2);
+    expect(t.view(sniper).spent).toBe(true);
+    vote(t, 'skip');
+    t.runner.skip(t.now);
+    expect(codeOf(() => t.act(sniper, { type: 'night', target: m2 }))).toBe('INVALID_TARGET');
+
+    const u = start(8, { sniper: true });
+    const shooter = byRole(u, 'sniper')[0]!;
+    const innocent = byRole(u, 'citizen')[0]!;
+    sleepAll(u, { [shooter]: innocent });
+    expect(u.state.order).toContain(innocent);
+    expect(u.state.order).not.toContain(shooter);
+  });
+  it('lets the tough one survive a single attack', () => {
+    const t = start(8, { tough: true });
+    const [tough] = byRole(t, 'tough') as [string];
+    const [m1, m2] = byRole(t, 'mafia') as [string, string];
+    sleepAll(t, { [m1]: tough, [m2]: tough });
+    expect(t.state.order).toContain(tough);
+    // Nobody else learns why.
+    expect(t.state.log.at(-1)).toEqual({ day: 1, kind: 'saved' });
+    expect(t.view(tough).spent).toBe(true);
+    expect(t.view(m1).spent).toBe(false);
+    vote(t, 'skip');
+    t.runner.skip(t.now);
+    sleepAll(t, { [m1]: tough, [m2]: tough });
+    expect(t.state.order).not.toContain(tough);
   });
   it('lets the jester win by being voted out', () => {
     const t = start(7, { jester: true });
@@ -477,6 +533,23 @@ describe('five-second challenge', () => {
   });
 });
 
+describe('guess the song with a player humming', () => {
+  it('suggests songs in the language of the room, to the DJ only', () => {
+    const t = Table.of('guess-the-song', 3, { source: 'dj' }, { locale: 'fa' });
+    const dj = t.state.dj;
+    const { ideas } = t.view(dj);
+    expect(ideas).toHaveLength(4);
+    expect(ideas[0].title).toMatch(/[\u0600-\u06ff]/);
+    for (const id of t.ids) if (id !== dj) expect(t.view(id).ideas).toEqual([]);
+    t.act(dj, { type: 'load', ...ideas[0] });
+    expect(json(t.view(t.ids.find((id) => id !== dj)!))).not.toContain(ideas[0].title);
+  });
+  it('has only notes the player can sound', () => {
+    for (const m of MELODIES)
+      for (const x of m.notes.split(' ')) expect(x, m.id).toMatch(/^(-|[A-G]#?[3-6]):\d(\.\d+)?$/);
+  });
+});
+
 describe('mystery mission', () => {
   const solve = (t: Table) => {
     const answer = t.state.stages[t.state.round - 1].answer;
@@ -506,7 +579,7 @@ describe('mystery mission', () => {
     const endings = new Set<string>();
     for (const decision of ['bold', 'careful', 'kind'])
       for (const mistakes of [0, 2]) {
-        const t = Table.of('mystery-mission', 2, { penaltySeconds: 30 });
+        const t = Table.of('mystery-mission', 2, { mission: 'lantern', penaltySeconds: 30 });
         t.act('p1', { type: 'begin' });
         const before = t.snap().deadline!;
         const wrong = t.state.stages[0].answer === '1234' ? '4321' : '1234';
@@ -519,11 +592,24 @@ describe('mystery mission', () => {
       }
     expect(endings.size).toBeGreaterThanOrEqual(3);
   });
+  it.each(['lantern', 'recipe', 'lighthouse', 'carpet', 'comet', 'caravan', 'theatre'])(
+    'can be solved: %s',
+    (mission) => {
+      for (const locale of ['en', 'fa'] as const) {
+        const t = Table.of('mystery-mission', 3, { mission }, { locale });
+        t.act('p1', { type: 'begin' });
+        for (let i = 0; i < 3; i++) solve(t);
+        expect(t.state.stages[t.state.round - 1].kind).toBe('choice');
+        for (const id of t.ids) if (!t.runner.isOver) t.act(id, { type: 'vote', answer: 'kind' });
+        expect(t.runner.result()).toMatchObject({ cooperative: true });
+      }
+    },
+  );
   it('is different every time', () => {
     const codes = new Set(
       Array.from(
         { length: 10 },
-        (_, i) => Table.of('mystery-mission', 2, {}, { seed: [i, 2, 3, 4] }).state.stages[0].answer,
+        (_, i) => Table.of('mystery-mission', 2, { mission: 'lantern' }, { seed: [i, 2, 3, 4] }).state.stages[0].answer,
       ),
     );
     expect(codes.size).toBeGreaterThan(5);

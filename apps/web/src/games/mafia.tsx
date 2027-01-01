@@ -1,14 +1,29 @@
 import { useState } from 'react';
-import { Eye, Moon, Shield, Skull, Smile, Sun, User, VenetianMask, type LucideIcon } from 'lucide-react';
+import {
+  Crosshair,
+  Crown,
+  Dumbbell,
+  Eye,
+  Moon,
+  Shield,
+  Skull,
+  Smile,
+  Sun,
+  User,
+  VenetianMask,
+  type LucideIcon,
+} from 'lucide-react';
 import { Avatar, Button, cx } from '@wanger/ui';
 import { useT } from '../lib/i18n.ts';
 import { Board, Note, Panel, Progressed, Secret, Stage, type GameProps } from './kit.tsx';
 
-type Role = 'mafia' | 'doctor' | 'detective' | 'jester' | 'citizen';
+type Role = 'mafia' | 'godfather' | 'doctor' | 'detective' | 'sniper' | 'tough' | 'jester' | 'citizen';
 interface View {
   role: Role;
   alive: string[];
   dead: boolean;
+  /** The sniper's bullet or the tough one's extra life is used up. */
+  spent: boolean;
   partners: string[];
   partnerChoices: Record<string, string>;
   findings: { target: string; mafia: boolean }[];
@@ -24,8 +39,11 @@ interface View {
 }
 const ROLE: Record<Role, [LucideIcon, string]> = {
   mafia: [VenetianMask, 'bg-persimmon border-persimmon-deep'],
+  godfather: [Crown, 'bg-persimmon border-persimmon-deep'],
   doctor: [Shield, 'bg-pool border-pool-deep'],
   detective: [Eye, 'bg-sky border-sky-deep'],
+  sniper: [Crosshair, 'bg-plum border-plum-deep'],
+  tough: [Dumbbell, 'bg-rose border-rose-deep'],
   jester: [Smile, 'bg-marigold border-marigold-deep'],
   citizen: [User, 'bg-lime border-lime-deep'],
 };
@@ -51,7 +69,11 @@ export default function Mafia(p: GameProps<View>) {
   const { v, game } = p;
   const [picked, setPicked] = useState<{ step: number; id: string } | null>(null);
   const target = picked?.step === game.step ? picked.id : null;
-  const nightly = v.role === 'mafia' || v.role === 'doctor' || v.role === 'detective';
+  const evil = v.role === 'mafia' || v.role === 'godfather';
+  const nightly = evil || v.role === 'doctor' || v.role === 'detective' || (v.role === 'sniper' && !v.spent);
+  const act = t(`mafia.act.${evil ? 'mafia' : v.role}`);
+  // One night can take more than one player.
+  const lastNight = v.log.filter((l) => l.day === game.round && ['killed', 'saved', 'quiet'].includes(l.kind));
   const logLine = (l: View['log'][number]) =>
     t(`mafia.log.${l.kind}`, { name: l.player ? p.name(l.player) : '', day: n(l.day) }) +
     (l.role ? ` ${t('mafia.wasRole', { role: t(`mafia.role.${l.role}`) })}` : '');
@@ -121,16 +143,16 @@ export default function Mafia(p: GameProps<View>) {
           ) : v.myNight !== null ? (
             <Note>{t('mafia.asleep')}</Note>
           ) : nightly ? (
-            <Panel title={t(`mafia.act.${v.role}`)}>
+            <Panel title={act}>
               {v.partners.length > 0 && <p>{t('mafia.partners', { names: v.partners.map(p.name).join('، ') })}</p>}
               {people(
                 v.alive.filter(
                   (id) =>
                     !v.blocked.includes(id) &&
-                    !(v.role === 'mafia' && (id === p.me || v.partners.includes(id))) &&
-                    !(v.role === 'detective' && id === p.me),
+                    !(evil && (id === p.me || v.partners.includes(id))) &&
+                    !((v.role === 'detective' || v.role === 'sniper') && id === p.me),
                 ),
-                t(`mafia.act.${v.role}`),
+                act,
               )}
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -167,7 +189,11 @@ export default function Mafia(p: GameProps<View>) {
           <Stage tone="bg-marigold border-marigold-deep">
             <Sun className="size-12" aria-hidden />
             <h2 className="text-4xl">{t('mafia.day', { day: n(game.round) })}</h2>
-            {v.log.at(-1) && <p className="text-lg font-semibold">{logLine(v.log.at(-1)!)}</p>}
+            {lastNight.map((l, i) => (
+              <p key={i} className="text-lg font-semibold">
+                {logLine(l)}
+              </p>
+            ))}
             <p>{t('mafia.discuss')}</p>
           </Stage>
           {!v.dead && (
@@ -238,7 +264,7 @@ export default function Mafia(p: GameProps<View>) {
               ))}
             </ul>
           </Panel>
-          {p.isHost && (
+          {p.isHost && !v.dead && (
             <Button
               size="lg"
               className="justify-self-center"
@@ -262,6 +288,7 @@ export default function Mafia(p: GameProps<View>) {
                 <div className="grid justify-items-center gap-2">
                   <RoleCard role={v.role} />
                   {v.partners.length > 0 && <p>{t('mafia.partners', { names: v.partners.map(p.name).join('، ') })}</p>}
+                  {v.spent && <p>{t(`mafia.spent.${v.role}`)}</p>}
                   {v.findings.map((f) => (
                     <p key={f.target}>{t(f.mafia ? 'mafia.isMafia' : 'mafia.notMafia', { name: p.name(f.target) })}</p>
                   ))}

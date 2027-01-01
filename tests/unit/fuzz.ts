@@ -145,7 +145,11 @@ const moves: Record<string, (t: Table, me: string, r: Rng) => Act[]> = {
 };
 const variants: Record<string, Act[]> = {
   'name-place-animal-thing': [{}, { letterMode: 'manual', judging: 'host' }, { judging: 'auto' }],
-  mafia: [{}, { jester: true, revealRoles: false, doctorSelfSave: false }],
+  mafia: [
+    {},
+    { jester: true, revealRoles: false, doctorSelfSave: false },
+    { godfather: true, sniper: true, tough: true, jester: true, mafiaCount: '2' },
+  ],
   'twenty-questions': [{}, { secretFrom: 'player' }],
   'general-knowledge': [{}, { format: 'typed' }, { format: 'mixed', difficulty: 'hard', rounds: 30 }],
   'word-chain': [{}, { dictionary: 'open', lives: 1 }],

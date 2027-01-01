@@ -15,11 +15,17 @@ import {
 } from '../core/helpers.ts';
 import { defineGame, type BaseState, type GameContext } from '../core/types.ts';
 
-export type Role = 'mafia' | 'doctor' | 'detective' | 'jester' | 'citizen';
+export type Role = 'mafia' | 'godfather' | 'doctor' | 'detective' | 'sniper' | 'tough' | 'jester' | 'citizen';
+const isEvil = (r: Role | undefined) => r === 'mafia' || r === 'godfather';
+/** Roles with something to choose at night. */
+const ACTS: readonly Role[] = ['mafia', 'godfather', 'doctor', 'detective', 'sniper'];
 const fields = {
   mafiaCount: choice(['auto', '1', '2', '3', '4', '5'], 'auto'),
   doctor: bool(true),
   detective: bool(true),
+  godfather: bool(false),
+  sniper: bool(false),
+  tough: bool(false),
   jester: bool(false),
   nightSeconds: int(20, 120, 45, 5),
   daySeconds: int(30, 600, 150, 15),
@@ -34,6 +40,8 @@ interface State extends BaseState {
   night: Record<string, string>;
   findings: Record<string, { target: string; mafia: boolean }[]>;
   lastSaved: string | null;
+  /** Players whose one bullet or one extra life is gone. */
+  spent: string[];
   readyToVote: string[];
   votes: Record<string, string>;
   log: {
@@ -59,7 +67,7 @@ export const mafiaSize = (players: number, wanted: string): number => {
 
 export const mafia = defineGame({
   id: 'mafia',
-  version: 1,
+  version: 2,
   categoryId: 'social-deduction',
   tags: ['bluffing', 'hidden-roles', 'voting', 'classic'],
   minPlayers: 4,
@@ -81,10 +89,14 @@ export const mafia = defineGame({
     const base = baseState(ctx, Math.ceil(ctx.players.length / 2), { shuffle: false });
     const n = base.order.length;
     const roles: Role[] = Array<Role>(mafiaSize(n, c.mafiaCount)).fill('mafia');
+    // Alone, a godfather would leave the detective nothing to find.
+    if (c.godfather && roles.length > 1) roles[0] = 'godfather';
     // Keep at least one plain citizen, so a claim of "citizen" stays plausible.
     const specials: Role[] = [];
     if (c.detective) specials.push('detective');
     if (c.doctor) specials.push('doctor');
+    if (c.sniper) specials.push('sniper');
+    if (c.tough) specials.push('tough');
     if (c.jester) specials.push('jester');
     for (const r of specials) if (roles.length < n - 1) roles.push(r);
     while (roles.length < n) roles.push('citizen');
@@ -96,6 +108,7 @@ export const mafia = defineGame({
       night: {},
       findings: {},
       lastSaved: null,
+      spent: [],
       readyToVote: [],
       votes: {},
       log: [],
@@ -116,11 +129,12 @@ export const mafia = defineGame({
         inPhase(s, 'night');
         need(!(me in s.night), 'ALREADY_SUBMITTED');
         const role = s.roles[me]!;
-        if (role === 'citizen' || role === 'jester') need(a.target === SKIP, 'INVALID_TARGET');
+        if (!ACTS.includes(role) || (role === 'sniper' && s.spent.includes(me)))
+          need(a.target === SKIP, 'INVALID_TARGET');
         else if (a.target !== SKIP) {
           need(s.order.includes(a.target), 'INVALID_TARGET');
-          if (role === 'mafia') need(s.roles[a.target] !== 'mafia', 'INVALID_TARGET');
-          if (role === 'detective') need(a.target !== me, 'INVALID_TARGET');
+          if (isEvil(role)) need(!isEvil(s.roles[a.target]), 'INVALID_TARGET');
+          if (role === 'detective' || role === 'sniper') need(a.target !== me, 'INVALID_TARGET');
           if (role === 'doctor') {
             need(a.target !== s.lastSaved, 'INVALID_TARGET');
             need(c.doctorSelfSave || a.target !== me, 'INVALID_TARGET');
@@ -128,6 +142,7 @@ export const mafia = defineGame({
         }
         s.night[me] = a.target;
         if (role === 'detective' && a.target !== SKIP) {
+          // The godfather passes for a townsperson.
           (s.findings[me] ??= []).push({ target: a.target, mafia: s.roles[a.target] === 'mafia' });
         }
         if (everyone(s, s.night)) dawn(s, c, ctx);
@@ -189,17 +204,18 @@ export const mafia = defineGame({
     const role = s.roles[me]!;
     const final = s.phase === 'final';
     const showVotes = s.phase === 'verdict' || final;
-    const isMafia = role === 'mafia';
+    const isMafia = isEvil(role);
     return {
       role,
       alive: s.order,
       dead: s.order.includes(me) ? false : true,
       // Partners are known to mafia only; everyone sees all roles once it is over.
-      partners: isMafia ? Object.keys(s.roles).filter((id) => id !== me && s.roles[id] === 'mafia') : [],
+      partners: isMafia ? Object.keys(s.roles).filter((id) => id !== me && isEvil(s.roles[id])) : [],
       partnerChoices:
         isMafia && s.phase === 'night'
-          ? Object.fromEntries(Object.entries(s.night).filter(([id]) => s.roles[id] === 'mafia'))
+          ? Object.fromEntries(Object.entries(s.night).filter(([id]) => isEvil(s.roles[id])))
           : {},
+      spent: s.spent.includes(me),
       findings: s.findings[me] ?? [],
       myNight: s.night[me] ?? null,
       myVote: s.votes[me] ?? null,
@@ -213,7 +229,7 @@ export const mafia = defineGame({
       iAmReady: s.readyToVote.includes(me),
       votes: showVotes ? s.votes : null,
       log: s.log,
-      mafiaCount: Object.values(s.roles).filter((r) => r === 'mafia').length,
+      mafiaCount: Object.values(s.roles).filter(isEvil).length,
       roles: final ? s.roles : null,
     };
   },
@@ -227,9 +243,9 @@ function startNight(s: State, c: Config, ctx: GameContext, advance = false) {
   enter(s, 'night', c.nightSeconds, ctx);
 }
 function dawn(s: State, c: Config, ctx: GameContext) {
-  const byRole = (r: Role) =>
-    Object.fromEntries(Object.entries(s.night).filter(([id, t]) => s.roles[id] === r && t !== SKIP));
-  const attacks = byRole('mafia');
+  const choices = (ok: (r: Role) => boolean) =>
+    Object.fromEntries(Object.entries(s.night).filter(([id, t]) => ok(s.roles[id]!) && t !== SKIP));
+  const attacks = choices(isEvil);
   // A split mafia still strikes: pick among the most-voted targets.
   const counts = tally(attacks);
   const top = Math.max(0, ...Object.values(counts));
@@ -237,12 +253,25 @@ function dawn(s: State, c: Config, ctx: GameContext) {
     .filter((t) => counts[t] === top)
     .sort();
   const victim = targets.length ? ctx.rng.pick(targets) : null;
-  const saved = Object.values(byRole('doctor'))[0] ?? null;
+  const saved = Object.values(choices((r) => r === 'doctor'))[0] ?? null;
   s.lastSaved = saved;
+  const lost = new Set<string>();
   if (victim && victim !== saved) {
-    s.order = s.order.filter((id) => id !== victim);
-    s.log.push({ day: s.round, kind: 'killed', player: victim, ...(c.revealRoles && { role: s.roles[victim] }) });
-  } else s.log.push({ day: s.round, kind: victim ? 'saved' : 'quiet' });
+    if (s.roles[victim] === 'tough' && !s.spent.includes(victim)) s.spent.push(victim);
+    else lost.add(victim);
+  }
+  for (const [sniper, target] of Object.entries(choices((r) => r === 'sniper'))) {
+    s.spent.push(sniper);
+    // Shooting an innocent costs the sniper's own life, and no doctor can help with that.
+    if (!isEvil(s.roles[target])) lost.add(sniper);
+    else if (target !== saved) lost.add(target);
+  }
+  s.order = s.order.filter((id) => !lost.has(id));
+  // In seat order, so the list does not say who was shot by whom.
+  for (const player of Object.keys(s.roles))
+    if (lost.has(player))
+      s.log.push({ day: s.round, kind: 'killed', player, ...(c.revealRoles && { role: s.roles[player] }) });
+  if (!lost.size) s.log.push({ day: s.round, kind: victim ? 'saved' : 'quiet' });
   if (concluded(s)) return;
   s.readyToVote = [];
   enter(s, 'day', c.daySeconds, ctx);
@@ -271,9 +300,9 @@ function verdict(s: State, c: Config, ctx: GameContext) {
 }
 function concluded(s: State): boolean {
   const alive = s.order.map((id) => s.roles[id]);
-  const evil = alive.filter((r) => r === 'mafia').length;
+  const evil = alive.filter(isEvil).length;
   const side = (m: boolean) =>
-    Object.keys(s.roles).filter((id) => s.roles[id] !== 'jester' && (s.roles[id] === 'mafia') === m);
+    Object.keys(s.roles).filter((id) => s.roles[id] !== 'jester' && isEvil(s.roles[id]) === m);
   if (evil === 0) end(s, 'town', side(false));
   else if (evil * 2 >= alive.length) end(s, 'mafia', side(true));
   else return false;
