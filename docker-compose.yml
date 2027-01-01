@@ -1,0 +1,45 @@
+# The whole platform on one machine: docker compose up --build
+# Needs POSTGRES_PASSWORD and COOKIE_SECRET in the environment or in .env. See docs/deployment.md.
+name: wanger-party
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: wanger
+      POSTGRES_DB: wanger
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U wanger -d wanger']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+  app:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://wanger:${POSTGRES_PASSWORD}@database:5432/wanger
+      PUBLIC_URL: ${APP_URL:-http://localhost:8080}
+      COOKIE_SECRET: ${COOKIE_SECRET:?set COOKIE_SECRET}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-Wanger Party <no-reply@example.com>}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+    ports:
+      - '127.0.0.1:${APP_PORT:-8080}:8080'
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    stop_grace_period: 15s
+    restart: unless-stopped
+volumes:
+  database:

@@ -8,8 +8,11 @@ const out = join(here, 'dist');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'dictionaries'), { recursive: true });
 await build({
-  entryPoints: [join(here, 'src/server.ts')],
-  outfile: join(out, 'server.js'),
+  entryPoints: {
+    server: join(here, 'src/server.ts'),
+    'make-admin': join(here, '../../database/src/cli/make-admin.ts'),
+  },
+  outdir: out,
   bundle: true,
   platform: 'node',
   target: 'node22',
