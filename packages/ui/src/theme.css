@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Semantic tokens. Components use these names, never raw colours. */
+:root {
+  color-scheme: light;
+  --bg: #eef4f1;
+  --surface: #ffffff;
+  --sunken: #dde9e4;
+  --ink: #10222b;
+  --muted: #47606a;
+  --line: #b9ccc5;
+  --link: #0a655a;
+  --danger: #b3261e;
+  --success: #0b6b46;
+  --edge: #10222b26;
+  --glow: #ffffff;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e1c23;
+  --surface: #172a34;
+  --sunken: #213945;
+  --ink: #eff6f3;
+  --muted: #a9bfc5;
+  --line: #3a5764;
+  --link: #74dfcf;
+  --danger: #ffa395;
+  --success: #74e0ac;
+  --edge: #00000066;
+  --glow: #24404d;
+}
+@theme {
+  --font-body: 'Figtree Variable', 'Vazirmatn Variable', system-ui, sans-serif;
+  --font-display: 'Lalezar', 'Vazirmatn Variable', system-ui, sans-serif;
+  /* Game-piece colours. All of them carry dark text at 4.5:1 or better. */
+  --color-persimmon: #ff7350;
+  --color-persimmon-deep: #b93c1c;
+  --color-marigold: #ffc53d;
+  --color-marigold-deep: #b27d00;
+  --color-pool: #55cfbd;
+  --color-pool-deep: #128674;
+  --color-plum: #c6a0f0;
+  --color-plum-deep: #7f4fb5;
+  --color-sky: #8dbbff;
+  --color-sky-deep: #3a72c4;
+  --color-rose: #ff9db9;
+  --color-rose-deep: #c24b70;
+  --color-lime: #b9dd5c;
+  --color-lime-deep: #6c8d16;
+  --color-night: #10222b;
+  --radius-tile: 1.25rem;
+  --shadow-float: 0 18px 50px -18px rgb(16 34 43 / 0.45);
+  --ease-pop: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --animate-pop: pop 260ms var(--ease-pop);
+  --animate-rise: rise 300ms ease-out;
+  --animate-drop: drop 2.6s ease-in forwards;
+  @keyframes pop {
+    from {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+  }
+  @keyframes drop {
+    from {
+      transform: translateY(-10vh) rotate(0);
+    }
+    to {
+      transform: translateY(110vh) rotate(540deg);
+    }
+  }
+}
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-link: var(--link);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-edge: var(--edge);
+  --color-glow: var(--glow);
+}
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  [dir='rtl'] {
+    line-height: 1.75;
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  [dir='rtl'] :is(h1, h2, h3, .font-display) {
+    line-height: 1.4;
+  }
+  button:not(:disabled),
+  [role='button'],
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+  }
+  dialog {
+    color: inherit;
+  }
+  dialog::backdrop {
+    background: rgb(7 16 21 / 0.62);
+  }
+}
+/* The system setting and the in-app switch do the same thing. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion='reduced'] :is(*, ::before, ::after) {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
