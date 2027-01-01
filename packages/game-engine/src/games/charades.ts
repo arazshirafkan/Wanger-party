@@ -13,7 +13,7 @@ import {
   nextPlayer,
   record,
 } from '../core/helpers.ts';
-import { defineGame, type BaseState, type ContentItem, type GameContext } from '../core/types.ts';
+import { defineGame, SCREEN, type BaseState, type ContentItem, type GameContext } from '../core/types.ts';
 
 const TOPICS = ['actions', 'animals', 'jobs', 'objects', 'emotions', 'stories'] as const;
 const fields = {
@@ -150,7 +150,8 @@ export const charades = defineGame({
       team: s.team,
       prompt: s.phase === 'acting' && iAmActor ? { text: s.prompt!.text, category: s.prompt!.category } : null,
       // Rivals act as referees; teammates must never receive the prompt.
-      refereePrompt: s.phase === 'acting' && c.rivalsSeePrompt && s.members[me] !== s.team ? s.prompt!.text : null,
+      refereePrompt:
+        s.phase === 'acting' && c.rivalsSeePrompt && me !== SCREEN && s.members[me] !== s.team ? s.prompt!.text : null,
       turn: s.turn,
       passesLeft: c.passLimit - s.passes,
       history: s.history,

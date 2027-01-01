@@ -63,7 +63,15 @@ export const guessTheSong = defineGame({
     const rounds = c.source === 'melodies' ? Math.min(c.rounds, MELODIES.length) : c.rounds;
     const s: State = {
       ...baseState(ctx, rounds),
-      melodies: c.source === 'melodies' ? ctx.rng.sample(MELODIES, rounds).map((m) => m.id) : [],
+      melodies:
+        c.source === 'melodies'
+          ? ctx.content.choose(
+              'melody',
+              MELODIES.map((m) => m.id),
+              rounds,
+              ctx.rng,
+            )
+          : [],
       choices: [],
       dj: null,
       song: null,

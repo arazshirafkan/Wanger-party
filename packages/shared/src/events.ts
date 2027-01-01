@@ -1,7 +1,15 @@
 import { z } from 'zod';
 import { avatarSchema, displayNameSchema, localeSchema, text } from './schemas.ts';
 import type { ErrorCode } from './errors.ts';
-import type { Avatar, CategoryId, Locale } from './constants.ts';
+import {
+  AUDIENCE_AGES,
+  REACTIONS,
+  type Reaction,
+  type AudienceAge,
+  type Avatar,
+  type CategoryId,
+  type Locale,
+} from './constants.ts';
 
 const id = z.string().min(1).max(64);
 const gameConfig = z.record(z.string().max(40), z.unknown());
@@ -17,6 +25,7 @@ export const roomCommandSchema = z.discriminatedUnion('type', [
     locked: z.boolean().optional(),
     capacity: z.number().int().min(2).max(20).optional(),
     locale: localeSchema.optional(),
+    audienceAge: z.literal(AUDIENCE_AGES).optional(),
   }),
   z.object({ type: z.literal('add-seat'), name: displayNameSchema, avatar: avatarSchema }),
   z.object({ type: z.literal('remove-seat'), playerId: id }),
@@ -41,6 +50,8 @@ export const roomCommandSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('party-next') }),
   z.object({ type: z.literal('party-end') }),
+  z.object({ type: z.literal('disconnect-screens') }),
+  z.object({ type: z.literal('react'), reaction: z.enum(Object.keys(REACTIONS) as [Reaction, ...Reaction[]]) }),
 ]);
 export type RoomCommand = z.infer<typeof roomCommandSchema>;
 
@@ -111,6 +122,11 @@ export interface RoomSnapshot {
   seats: RoomSeat[];
   party: PartyState | null;
   tournamentMatchId: string | null;
+  audienceAge: AudienceAge;
+  /** Ids of the host's own question packs in use. */
+  packs: string[];
+  /** Shared screens, such as a television, showing this room. */
+  screens: number;
   /** Seats belonging to the recipient. */
   mySeats: string[];
 }
@@ -159,6 +175,7 @@ export type ServerMessage =
   | { t: 'room'; room: RoomSnapshot }
   | { t: 'game'; game: GameSnapshot | null }
   | { t: 'event'; event: GameEvent }
+  | { t: 'reaction'; seat: string; reaction: Reaction }
   | { t: 'closed'; reason: 'kicked' | 'left' | 'expired' };
 
 /** Small incremental updates that do not warrant a full snapshot. */

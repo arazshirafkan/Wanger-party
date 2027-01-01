@@ -15,6 +15,13 @@
       "when": 1798801380357,
       "tag": "0001_drop_family_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798808237439,
+      "tag": "0002_room_memory_packs_activity",
+      "breakpoints": true
     }
   ]
 }

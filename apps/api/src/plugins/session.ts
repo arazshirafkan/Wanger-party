@@ -8,7 +8,8 @@ import type { AuthUser } from '../lib/http.ts';
 
 const DAY = 86_400_000;
 const LIFETIME_MS = 30 * DAY;
-const { sessions, users, userProfiles } = schema;
+const { sessions, userActivity, users, userProfiles } = schema;
+const dayOf = (d: Date) => d.toISOString().slice(0, 10);
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -36,9 +37,13 @@ export class SessionService {
       .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
       .where(and(eq(sessions.tokenHash, sha256(token)), gt(sessions.expiresAt, new Date())));
     if (!row) return null;
-    // Sliding expiry, written at most once a day to keep reads cheap.
-    if (Date.now() - row.s.lastUsedAt.getTime() > DAY) {
-      const now = new Date();
+    // Sliding expiry, written once per calendar day to keep reads cheap.
+    const now = new Date();
+    if (dayOf(now) !== dayOf(row.s.lastUsedAt)) {
+      await this.db
+        .insert(userActivity)
+        .values({ userId: row.u.id, day: dayOf(now) })
+        .onConflictDoNothing();
       await this.db
         .update(sessions)
         .set({ lastUsedAt: now, expiresAt: new Date(now.getTime() + LIFETIME_MS) })
@@ -67,6 +72,10 @@ export class SessionService {
         userAgent: (req.headers['user-agent'] ?? '').slice(0, 200),
         expiresAt: new Date(Date.now() + LIFETIME_MS),
       });
+    await db
+      .insert(userActivity)
+      .values({ userId, day: dayOf(new Date()) })
+      .onConflictDoNothing();
     void reply.setCookie(this.cookieName, token, {
       httpOnly: true,
       secure: this.secure,

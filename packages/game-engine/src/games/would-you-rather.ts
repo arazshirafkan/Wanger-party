@@ -51,7 +51,8 @@ export const wouldYouRather = defineGame({
     const deck = want
       ? draw(ctx, { kind: 'dilemma', count: want }).map(({ text, options }) => ({ text, options }))
       : [];
-    const questions = ctx.rng.shuffle([...custom.slice(0, c.rounds), ...deck]);
+    // The group's own questions first, so a game that ends early still had them.
+    const questions = [...ctx.rng.shuffle(custom.slice(0, c.rounds)), ...deck];
     const s: State = { ...baseState(ctx, questions.length), questions, votes: {} };
     enter(s, 'voting', c.seconds, ctx);
     return s;

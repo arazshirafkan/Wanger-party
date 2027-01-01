@@ -44,40 +44,75 @@ export function adminRoutes(app: FastifyInstance, services: Services): void {
     const since = new Date(Date.now() - 13 * 86_400_000).toISOString().slice(0, 10);
     const day = new Date(Date.now() - 86_400_000);
     const week = new Date(Date.now() - 7 * 86_400_000);
+    const month = new Date(Date.now() - 30 * 86_400_000);
     const started = performance.now();
     await db.execute(sql`select 1`);
     const databaseMs = performance.now() - started;
-    const [daily, [users], [open], [active], [returning], [duration], popular] = await Promise.all([
-      db.select().from(t.analyticsDaily).where(gte(t.analyticsDaily.day, since)).orderBy(asc(t.analyticsDaily.day)),
-      db
-        .select({
-          accounts: sql<number>`(count(*) filter (where not ${t.users.isGuest}))::int`,
-          guests: sql<number>`(count(*) filter (where ${t.users.isGuest}))::int`,
-        })
-        .from(t.users),
-      db.select({ n: count() }).from(t.reports).where(eq(t.reports.status, 'open')),
-      db.select({ n: count() }).from(t.users).where(gte(t.users.lastSeenAt, day)),
-      // Retention: of accounts older than a week, how many came back during the last week.
-      db
-        .select({ old: count(), back: sql<number>`(count(*) filter (where ${t.users.lastSeenAt} >= ${week}))::int` })
-        .from(t.users)
-        .where(and(eq(t.users.isGuest, false), sql`${t.users.createdAt} < ${week}`)),
-      db
-        .select({
-          seconds: sql<
-            number | null
-          >`avg(extract(epoch from ${t.gameSessions.endedAt} - ${t.gameSessions.startedAt}))::int`,
-        })
-        .from(t.gameSessions)
-        .where(and(eq(t.gameSessions.status, 'COMPLETED'), gte(t.gameSessions.startedAt, week))),
-      db
-        .select({ categoryId: t.games.categoryId, n: count() })
-        .from(t.gameSessions)
-        .innerJoin(t.games, eq(t.games.id, t.gameSessions.gameId))
-        .where(gte(t.gameSessions.startedAt, week))
-        .groupBy(t.games.categoryId)
-        .orderBy(desc(count())),
-    ]);
+    const [daily, [users], [open], [active], [returning], [duration], popular, cohorts, activity, perGame] =
+      await Promise.all([
+        db.select().from(t.analyticsDaily).where(gte(t.analyticsDaily.day, since)).orderBy(asc(t.analyticsDaily.day)),
+        db
+          .select({
+            accounts: sql<number>`(count(*) filter (where not ${t.users.isGuest}))::int`,
+            guests: sql<number>`(count(*) filter (where ${t.users.isGuest}))::int`,
+          })
+          .from(t.users),
+        db.select({ n: count() }).from(t.reports).where(eq(t.reports.status, 'open')),
+        db.select({ n: count() }).from(t.users).where(gte(t.users.lastSeenAt, day)),
+        // Retention: of accounts older than a week, how many came back during the last week.
+        db
+          .select({ old: count(), back: sql<number>`(count(*) filter (where ${t.users.lastSeenAt} >= ${week}))::int` })
+          .from(t.users)
+          .where(and(eq(t.users.isGuest, false), sql`${t.users.createdAt} < ${week}`)),
+        db
+          .select({
+            seconds: sql<
+              number | null
+            >`avg(extract(epoch from ${t.gameSessions.endedAt} - ${t.gameSessions.startedAt}))::int`,
+          })
+          .from(t.gameSessions)
+          .where(and(eq(t.gameSessions.status, 'COMPLETED'), gte(t.gameSessions.startedAt, week))),
+        db
+          .select({ categoryId: t.games.categoryId, n: count() })
+          .from(t.gameSessions)
+          .innerJoin(t.games, eq(t.games.id, t.gameSessions.gameId))
+          .where(gte(t.gameSessions.startedAt, week))
+          .groupBy(t.games.categoryId)
+          .orderBy(desc(count())),
+        // Of the people who joined N or more days ago, how many played again on day N exactly.
+        // Guests are deleted after a month away, so day 30 can only be measured for accounts.
+        db.execute<{ day: number; eligible: number; returned: number }>(sql`
+        select v.n as day, count(*)::int as eligible,
+          (count(*) filter (where exists (
+            select 1 from ${t.userActivity} a
+            where a.user_id = u.id and a.day = (u.created_at at time zone 'utc')::date + v.n)))::int as returned
+        from ${t.users} u cross join (values (1), (7), (30)) v(n)
+        where (u.created_at at time zone 'utc')::date
+          between (now() at time zone 'utc')::date - case v.n when 30 then 60 else 28 end
+          and (now() at time zone 'utc')::date - v.n - 1
+          and (v.n < 30 or not u.is_guest)
+        group by v.n order by v.n`),
+        db
+          .select({ day: t.userActivity.day, people: count() })
+          .from(t.userActivity)
+          .where(gte(t.userActivity.day, since))
+          .groupBy(t.userActivity.day)
+          .orderBy(asc(t.userActivity.day)),
+        db
+          .select({
+            gameId: t.gameSessions.gameId,
+            started: count(),
+            completed: sql<number>`(count(*) filter (where ${t.gameSessions.status} = 'COMPLETED'))::int`,
+            seconds: sql<
+              number | null
+            >`(avg(extract(epoch from ${t.gameSessions.endedAt} - ${t.gameSessions.startedAt}))
+            filter (where ${t.gameSessions.status} = 'COMPLETED'))::int`,
+          })
+          .from(t.gameSessions)
+          .where(gte(t.gameSessions.startedAt, month))
+          .groupBy(t.gameSessions.gameId)
+          .orderBy(desc(count())),
+      ]);
     return {
       live: rooms.stats(),
       databaseMs: Math.round(databaseMs * 10) / 10,
@@ -91,6 +126,9 @@ export function adminRoutes(app: FastifyInstance, services: Services): void {
       retention: { eligible: returning!.old, returned: returning!.back },
       averageGameSeconds: duration!.seconds,
       popular,
+      cohorts: cohorts.rows,
+      activity,
+      perGame,
       daily,
     };
   });
@@ -384,6 +422,9 @@ export function adminRoutes(app: FastifyInstance, services: Services): void {
     return reply.status(204).send();
   });
 
+  /** Packs that belong to players are private to them and out of reach here. */
+  const shared = (id: string) => and(eq(t.questionPacks.id, id), isNull(t.questionPacks.ownerId));
+
   // ── Question packs ────────────────────────────────────────────────────────
   app.get('/api/admin/packs', async (req) => {
     requirePermission(req, 'content.read');
@@ -399,6 +440,7 @@ export function adminRoutes(app: FastifyInstance, services: Services): void {
         questions: sql<number>`(select count(*)::int from ${t.questions} q where q.pack_id = ${t.questionPacks}.id and q.deleted_at is null)`,
       })
       .from(t.questionPacks)
+      .where(isNull(t.questionPacks.ownerId))
       .orderBy(t.questionPacks.kind, t.questionPacks.locale, t.questionPacks.name);
     return { items };
   });
@@ -420,7 +462,7 @@ export function adminRoutes(app: FastifyInstance, services: Services): void {
       req.body,
     );
     await db.transaction(async (tx) => {
-      const [pack] = await tx.select().from(t.questionPacks).where(eq(t.questionPacks.id, id)).for('update');
+      const [pack] = await tx.select().from(t.questionPacks).where(shared(id)).for('update');
       if (!pack) throw new AppError('NOT_FOUND', 404);
       if (body.status) checkStatus(pack.status, body.status);
       await tx.update(t.questionPacks).set(body).where(eq(t.questionPacks.id, id));
@@ -433,6 +475,8 @@ export function adminRoutes(app: FastifyInstance, services: Services): void {
     requirePermission(req, 'content.read');
     const id = uuidParam(req);
     const q = parse(pageQuery, req.query);
+    const [pack] = await db.select({ id: t.questionPacks.id }).from(t.questionPacks).where(shared(id));
+    if (!pack) throw new AppError('NOT_FOUND', 404);
     const where = and(
       eq(t.questions.packId, id),
       isNull(t.questions.deletedAt),
@@ -472,7 +516,7 @@ export function adminRoutes(app: FastifyInstance, services: Services): void {
     const { options, ...item } = parse(contentItemInputSchema, req.body);
     const id = `q-${randomToken(12)}`;
     await db.transaction(async (tx) => {
-      const [pack] = await tx.select().from(t.questionPacks).where(eq(t.questionPacks.id, packId));
+      const [pack] = await tx.select().from(t.questionPacks).where(shared(packId));
       if (!pack) throw new AppError('NOT_FOUND', 404);
       if (pack.kind === 'trivia' && !item.answers.length) throw new AppError('VALIDATION', 400, { field: 'answers' });
       if (pack.kind === 'dilemma' && options.length !== 2) throw new AppError('VALIDATION', 400, { field: 'options' });
@@ -489,7 +533,13 @@ export function adminRoutes(app: FastifyInstance, services: Services): void {
   app.delete('/api/admin/questions/:id', async (req, reply) => {
     const actor = requirePermission(req, 'content.write');
     const { id } = parse(z.object({ id: z.string().max(64) }), req.params);
-    await db.update(t.questions).set({ deletedAt: new Date() }).where(eq(t.questions.id, id));
+    const bank = db.select({ id: t.questionPacks.id }).from(t.questionPacks).where(isNull(t.questionPacks.ownerId));
+    const gone = await db
+      .update(t.questions)
+      .set({ deletedAt: new Date() })
+      .where(and(eq(t.questions.id, id), inArray(t.questions.packId, bank)))
+      .returning({ id: t.questions.id });
+    if (!gone.length) throw new AppError('NOT_FOUND', 404);
     await audit(db, actor.id, 'question.delete', id);
     await content.refresh();
     return reply.status(204).send();

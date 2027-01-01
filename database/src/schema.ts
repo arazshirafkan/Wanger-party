@@ -89,6 +89,7 @@ export const userPreferences = pgTable('user_preferences', {
   theme: text().notNull().default('system'),
   reducedMotion: boolean().notNull().default(false),
   sound: boolean().notNull().default(true),
+  vibration: boolean().notNull().default(true),
   profileVisibility: text().notNull().default('friends'),
   allowFriendRequests: boolean().notNull().default(true),
   updatedAt: updatedAt(),
@@ -236,12 +237,14 @@ export const questionPacks = pgTable(
     locale: localeEnum().notNull(),
     name: text().notNull(),
     minAge: smallint().notNull().default(6),
+    /** Set for a player's own pack. Only rooms its owner hosts can use it; it is never listed or published. */
+    ownerId: uuid().references((): AnyPgColumn => users.id, { onDelete: 'cascade' }),
     status: contentStatusEnum().notNull().default('draft'),
     createdBy: optionalUserRef(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index().on(t.status, t.locale, t.kind)],
+  (t) => [index().on(t.status, t.locale, t.kind), index().on(t.ownerId)],
 );
 export const questions = pgTable(
   'questions',
@@ -272,6 +275,13 @@ export const questionOptions = pgTable(
   (t) => [primaryKey({ columns: [t.questionId, t.position] })],
 );
 
+/** One row per person and day of use. Kept 90 days, only to count how many people return. */
+export const userActivity = pgTable(
+  'user_activity',
+  { userId: userRef(), day: date({ mode: 'string' }).notNull() },
+  (t) => [primaryKey({ columns: [t.userId, t.day] }), index().on(t.day)],
+);
+
 // ── Rooms and play ──────────────────────────────────────────────────────────
 export const rooms = pgTable(
   'rooms',
@@ -288,6 +298,12 @@ export const rooms = pgTable(
     config: jsonb().$type<Record<string, unknown>>().notNull().default({}),
     party: jsonb().$type<PartyState>(),
     tournamentMatch: text(),
+    /** Age of the youngest player, as set by the host. Content rated above it is never drawn. */
+    audienceAge: smallint().notNull().default(10),
+    /** The host's own question packs in use here. */
+    packs: uuid().array().notNull().default([]),
+    /** Content already used in this room, oldest first, so that it does not come back. */
+    usedContent: text().array().notNull().default([]),
     activeSessionId: uuid(),
     createdAt: createdAt(),
     lastActiveAt: createdAt(),

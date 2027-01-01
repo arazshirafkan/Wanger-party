@@ -21,6 +21,7 @@ export async function socketRoutes(app: FastifyInstance, services: Services): Pr
   const origins = allowedOrigins(env);
   const perUser = new Map<string, number>();
   const lastSeen = new Map<string, number>();
+  const querySchema = z.object({ room: roomCodeSchema, screen: z.literal('1').optional() });
 
   await app.register(websocket, { options: { maxPayload: MAX_MESSAGE_BYTES, perMessageDeflate: false } });
 
@@ -34,8 +35,15 @@ export async function socketRoutes(app: FastifyInstance, services: Services): Pr
         // Browsers always send Origin on WebSocket requests. This stops other sites
         // from opening a socket with the visitor's cookie.
         if (!req.headers.origin || !origins.has(req.headers.origin)) throw new AppError('BAD_ORIGIN', 403);
+        const { room: code, screen } = parse(querySchema, req.query);
+        if (screen) {
+          // A television has no account. Knowing the code is enough, as it is for joining.
+          const room = await rooms.lookup(code, [`ip:${req.ip}`]);
+          if (room.data.locked) throw new AppError('ROOM_LOCKED', 403);
+          if ((perUser.get(`ip:${req.ip}`) ?? 0) >= MAX_CONNECTIONS_PER_USER) throw new AppError('RATE_LIMITED', 429);
+          return;
+        }
         const user = requireUser(req);
-        const { room: code } = parse(z.object({ room: roomCodeSchema }), req.query);
         const room = await rooms.find(code);
         // Same answer for "no such room" and "not yours", so codes cannot be probed here.
         if (!room?.isMember(user.id)) throw new AppError('NOT_IN_ROOM', 403);
@@ -43,8 +51,9 @@ export async function socketRoutes(app: FastifyInstance, services: Services): Pr
       },
     },
     async (socket: WebSocket, req) => {
-      const user = req.user!;
-      const { room: code } = parse(z.object({ room: roomCodeSchema }), req.query);
+      const { room: code, screen } = parse(querySchema, req.query);
+      const userId = screen ? null : req.user!.id;
+      const who = userId ?? `ip:${req.ip}`;
       const early: string[] = [];
       let ready: ((raw: string) => void) | null = null;
       socket.on('message', (data, isBinary) => {
@@ -55,10 +64,10 @@ export async function socketRoutes(app: FastifyInstance, services: Services): Pr
         else if (early.length < 10) early.push(raw);
       });
       const room = await rooms.find(code);
-      if (!room?.isMember(user.id) || socket.readyState !== socket.OPEN) return socket.close(1008);
+      if (!room || (userId && !room.isMember(userId)) || socket.readyState !== socket.OPEN) return socket.close(1008);
 
       const conn: Connection = {
-        userId: user.id,
+        userId,
         send(message: ServerMessage) {
           if (socket.readyState !== socket.OPEN) return;
           if (socket.bufferedAmount > MAX_BUFFERED_BYTES) {
@@ -94,7 +103,7 @@ export async function socketRoutes(app: FastifyInstance, services: Services): Pr
         } catch (e) {
           const code = e instanceof SyntaxError ? 'INVALID_ACTION' : errorCode(e);
           if (code === 'INTERNAL') {
-            req.log.error({ err: e, game: room.data.gameId }, 'room message failed');
+            services.reporter.capture('game', e, room.data.gameId ?? '');
             metrics.track('game_error', room.data.gameId ?? '');
           }
           conn.send({ t: 'err', id, code, ...(e instanceof AppError && e.params && { params: e.params }) });
@@ -103,8 +112,8 @@ export async function socketRoutes(app: FastifyInstance, services: Services): Pr
         }
       };
 
-      perUser.set(user.id, (perUser.get(user.id) ?? 0) + 1);
-      const key = `${user.id}:${code}`;
+      perUser.set(who, (perUser.get(who) ?? 0) + 1);
+      const key = `${who}:${code}`;
       if (lastSeen.has(key)) metrics.track('reconnected');
       socket.on('pong', () => (alive = true));
       const heartbeat = setInterval(() => {
@@ -115,14 +124,19 @@ export async function socketRoutes(app: FastifyInstance, services: Services): Pr
       socket.on('error', () => socket.terminate());
       socket.on('close', () => {
         clearInterval(heartbeat);
-        const left = (perUser.get(user.id) ?? 1) - 1;
-        if (left > 0) perUser.set(user.id, left);
-        else perUser.delete(user.id);
+        const left = (perUser.get(who) ?? 1) - 1;
+        if (left > 0) perUser.set(who, left);
+        else perUser.delete(who);
         lastSeen.set(key, Date.now());
         if (lastSeen.size > 10_000) lastSeen.delete(lastSeen.keys().next().value!);
         room.disconnect(conn);
       });
-      room.connect(conn);
+      try {
+        if (userId) room.connect(conn as Connection & { userId: string });
+        else room.connectScreen(conn);
+      } catch {
+        return conn.close('left');
+      }
       for (const raw of early.splice(0)) ready(raw);
     },
   );

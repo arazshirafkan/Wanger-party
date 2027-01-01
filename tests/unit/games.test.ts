@@ -220,6 +220,7 @@ describe('word chain', () => {
     (s.state as unknown as { letter: string }).letter = letter;
     t.runner = (t.runner.constructor as typeof import('@wanger/game-engine').GameRunner).restore(s, t.game, {
       pick: () => [],
+      choose: () => [],
       isWord: (w) => w !== 'tzzz',
     });
     return t;

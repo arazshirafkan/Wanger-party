@@ -1,12 +1,19 @@
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { AppError, containsBlockedText, createRoomSchema, reportSchema, roomCodeSchema } from '@wanger/shared';
+import {
+  AppError,
+  containsBlockedText,
+  createRoomSchema,
+  PACK_LIMITS,
+  reportSchema,
+  roomCodeSchema,
+} from '@wanger/shared';
 import { schema } from '@wanger/database';
 import type { Room } from '../realtime/room.ts';
 import type { Services } from '../services.ts';
 import { parse, requireAccount, requireUser } from '../lib/http.ts';
-import { Limiter } from '../lib/limiter.ts';
+import { loadOwnPacks } from './packs.ts';
 import { areFriends, isBlockedBetween } from './social.ts';
 import { matchTeamFor } from './tournaments.ts';
 
@@ -15,8 +22,6 @@ const t = schema;
 export function roomRoutes(app: FastifyInstance, services: Services): void {
   const { db, rooms, env, metrics } = services;
   const scale = env.RATE_LIMIT_SCALE;
-  /** Wrong codes are counted per visitor, which makes guessing 30^6 codes hopeless. */
-  const misses = new Limiter(12, 10 * 60_000);
 
   const codeOf = (req: FastifyRequest) => {
     const { code } = req.params as { code?: string };
@@ -24,14 +29,8 @@ export function roomRoutes(app: FastifyInstance, services: Services): void {
     if (!parsed.success) throw new AppError('ROOM_NOT_FOUND', 404);
     return parsed.data;
   };
-  async function lookup(req: FastifyRequest): Promise<Room> {
-    const keys = [`ip:${req.ip}`, ...(req.user ? [`user:${req.user.id}`] : [])];
-    if (keys.some((k) => misses.blocked(k))) throw new AppError('RATE_LIMITED', 429);
-    const room = await rooms.find(codeOf(req));
-    if (room) return room;
-    keys.forEach((k) => misses.hit(k));
-    throw new AppError('ROOM_NOT_FOUND', 404);
-  }
+  const lookup = (req: FastifyRequest): Promise<Room> =>
+    rooms.lookup(codeOf(req), [`ip:${req.ip}`, ...(req.user ? [`user:${req.user.id}`] : [])]);
   /** Enough to decide whether to join, and nothing about who is inside. */
   const card = (room: Room) => ({
     code: room.code,
@@ -103,6 +102,24 @@ export function roomRoutes(app: FastifyInstance, services: Services): void {
       return { code: room.code };
     },
   );
+
+  /** The host switches their own question packs on or off for this room. */
+  app.put('/api/rooms/:code/packs', async (req, reply) => {
+    const user = requireAccount(req);
+    const { packs } = parse(z.object({ packs: z.array(z.uuid()).max(PACK_LIMITS.packs) }), req.body);
+    const room = await lookup(req);
+    if (room.data.hostUserId !== user.id) throw new AppError('HOST_ONLY', 403);
+    const wanted = [...new Set(packs)];
+    const own = wanted.length
+      ? await db
+          .select({ id: t.questionPacks.id })
+          .from(t.questionPacks)
+          .where(and(inArray(t.questionPacks.id, wanted), eq(t.questionPacks.ownerId, user.id)))
+      : [];
+    if (own.length !== wanted.length) throw new AppError('NOT_FOUND', 404);
+    room.usePacks(await loadOwnPacks(db, wanted));
+    return reply.status(204).send();
+  });
 
   // ── Invitations between friends ───────────────────────────────────────────
   app.post(

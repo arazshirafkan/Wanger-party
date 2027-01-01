@@ -65,6 +65,10 @@ export const AVATARS = [
 ] as const;
 export type Avatar = (typeof AVATARS)[number];
 
+/** Choices for "youngest player" in a room. */
+export const AUDIENCE_AGES = [6, 10, 13, 18] as const;
+export type AudienceAge = (typeof AUDIENCE_AGES)[number];
+
 export const ROOM_LIMITS = {
   minCapacity: 2,
   maxCapacity: 20,
@@ -79,3 +83,16 @@ export const ROOM_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 export const CONTENT_KINDS = ['trivia', 'act', 'secret', 'character', 'dilemma', 'five', 'draw'] as const;
 export type ContentKind = (typeof CONTENT_KINDS)[number];
+
+/** What people can send each other outside a game. Fixed, so nothing needs moderating. */
+export const REACTIONS = {
+  wave: '👋',
+  laugh: '😂',
+  clap: '👏',
+  fire: '🔥',
+  heart: '❤️',
+  wow: '😮',
+  party: '🎉',
+  popcorn: '🍿',
+} as const;
+export type Reaction = keyof typeof REACTIONS;

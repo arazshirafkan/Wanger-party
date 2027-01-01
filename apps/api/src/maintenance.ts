@@ -20,6 +20,7 @@ export async function runMaintenance(db: Db, now = new Date()): Promise<void> {
     .set({ name: '' })
     .where(sql`${t.playerScores.userId} in (select id from ${t.users} where is_guest and last_seen_at < ${ago(31)})`);
   await db.delete(t.users).where(and(eq(t.users.isGuest, true), lt(t.users.lastSeenAt, ago(31))));
+  await db.delete(t.userActivity).where(lt(t.userActivity.day, ago(90).toISOString().slice(0, 10)));
   await db.delete(t.auditLogs).where(lt(t.auditLogs.createdAt, ago(365)));
 }
 export const MAINTENANCE_INTERVAL = DAY;

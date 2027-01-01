@@ -1,11 +1,13 @@
 import type { FastifyBaseLogger } from 'fastify';
-import { AppError } from '@wanger/shared';
+import { AppError, type AudienceAge } from '@wanger/shared';
 import type { Db } from '@wanger/database';
 import { defaultConfig, getGame, type GameRunner } from '@wanger/game-engine';
 import { isUniqueViolation } from '../modules/auth.ts';
 import { randomCode } from '../lib/crypto.ts';
 import type { ContentService } from '../lib/content.ts';
+import { Limiter } from '../lib/limiter.ts';
 import type { Metrics } from '../lib/metrics.ts';
+import type { ErrorReporter } from '../lib/reporter.ts';
 import { Room, type NewRoom, type RoomDeps } from './room.ts';
 import { RoomStore } from './store.ts';
 
@@ -17,6 +19,8 @@ export class RoomManager {
   private loading = new Map<string, Promise<Room | null>>();
   private deps: RoomDeps;
   private sweeper: NodeJS.Timeout;
+  /** Wrong codes are counted per visitor, which makes guessing 30^6 codes hopeless. */
+  private misses = new Limiter(12, 10 * 60_000);
   /** Called after a finished game is saved. Set by the tournament module. */
   onFinished: (room: Room, runner: GameRunner) => void = () => {};
 
@@ -25,12 +29,14 @@ export class RoomManager {
     private content: ContentService,
     private metrics: Metrics,
     log: FastifyBaseLogger,
+    reporter: ErrorReporter,
     private maxRooms: number,
   ) {
     this.deps = {
       store: new RoomStore(db),
       content,
       metrics,
+      reporter,
       log,
       onClosed: (room) => this.rooms.delete(room.code),
       onFinished: (room, runner) => this.onFinished(room, runner),
@@ -71,6 +77,9 @@ export class RoomManager {
       config: game ? (defaultConfig(game.fields) as Record<string, unknown>) : {},
       party: input.party ?? null,
       tournamentMatch: input.tournamentMatch ?? null,
+      audienceAge: input.audienceAge ?? (10 as const),
+      packs: [],
+      usedContent: [],
     };
     for (let attempt = 0; ; attempt++) {
       const code = randomCode();
@@ -121,15 +130,32 @@ export class RoomManager {
         config: r.config,
         party: r.party,
         tournamentMatch: r.tournamentMatch,
+        audienceAge: r.audienceAge as AudienceAge,
+        packs: r.packs,
+        usedContent: r.usedContent,
         activeSessionId: r.activeSessionId,
       },
       this.deps,
       saved.kicked,
     );
+    if (r.packs.length) room.usePacks(await this.deps.store.loadPacks(r.packs));
     room.restoreSeats(saved.seats);
     if (saved.snapshot) room.restoreSession(saved.snapshot.data, saved.snapshot.updatedAt.getTime());
     this.rooms.set(code, room);
     return room;
+  }
+  /** For codes typed by a visitor. `keys` identify the visitor for the limit on wrong guesses. */
+  async lookup(code: string, keys: string[]): Promise<Room> {
+    if (keys.some((k) => this.misses.blocked(k))) throw new AppError('RATE_LIMITED', 429);
+    const room = await this.find(code);
+    if (room) return room;
+    keys.forEach((k) => this.misses.hit(k));
+    throw new AppError('ROOM_NOT_FOUND', 404);
+  }
+  /** Reloads one of a player's own packs wherever it is in use, after a change. */
+  async refreshPack(id: string): Promise<void> {
+    for (const room of this.list())
+      if (room.data.packs.includes(id)) room.usePacks(await this.deps.store.loadPacks(room.data.packs));
   }
   async get(code: string): Promise<Room> {
     const room = await this.find(code);

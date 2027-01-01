@@ -20,6 +20,8 @@ export interface ContentItem {
   answers: string[];
   options: string[];
   explanation: string;
+  /** Youngest suitable age, from the pack. */
+  minAge?: number;
 }
 export interface ContentQuery {
   kind: ContentKind;
@@ -31,8 +33,12 @@ export interface ContentQuery {
 /** Implemented outside the engine; game rules never touch the database. */
 export interface ContentSource {
   pick(query: ContentQuery, locale: Locale, rng: Rng): ContentItem[];
+  /** Picks from a game's own fixed list (melodies, missions), preferring what this room has not had. */
+  choose(list: string, ids: readonly string[], count: number, rng: Rng): string[];
   isWord(word: string, locale: Locale): boolean;
 }
+
+export { SCREEN } from './screen.ts';
 
 export interface RoundRecord {
   round: number;
@@ -103,7 +109,11 @@ export interface GameDefinition<F extends ConfigFields = ConfigFields, S extends
   timeout(state: S, config: ConfigOf<F>, ctx: GameContext): void;
   /** Player is already removed from `order`. */
   leave(state: S, playerId: string, config: ConfigOf<F>, ctx: GameContext): void;
-  /** What one seat may know. This is the only path from state to client. */
+  /**
+   * What one seat may know. This is the only path from state to client.
+   * `viewer` can also be SCREEN, a display the whole group looks at: it must get
+   * only what every player may see.
+   */
   view(state: S, viewer: string, config: ConfigOf<F>): unknown;
   pending(state: S, config: ConfigOf<F>): string[];
   /** Hide scores while they would leak information. */

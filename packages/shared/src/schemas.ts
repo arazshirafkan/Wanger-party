@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  AUDIENCE_AGES,
   AVATARS,
   CATEGORY_IDS,
   CONTENT_KINDS,
@@ -55,6 +56,7 @@ export const preferencesSchema = z
     theme: z.enum(['system', 'light', 'dark']),
     reducedMotion: z.boolean(),
     sound: z.boolean(),
+    vibration: z.boolean(),
     profileVisibility: z.enum(['private', 'friends']),
     allowFriendRequests: z.boolean(),
   })
@@ -66,6 +68,7 @@ export const createRoomSchema = z.object({
   capacity: z.number().int().min(ROOM_LIMITS.minCapacity).max(ROOM_LIMITS.maxCapacity).default(12),
   locale: localeSchema.default('en'),
   gameId: z.string().max(60).optional(),
+  audienceAge: z.literal(AUDIENCE_AGES).default(10),
 });
 
 export const reportSchema = z.object({
@@ -120,3 +123,13 @@ export const tournamentInputSchema = z.object({
   pointsWin: z.number().int().min(1).max(10).default(3),
   pointsDraw: z.number().int().min(0).max(10).default(1),
 });
+
+export const PACK_LIMITS = { packs: 20, items: 200, perRequest: 100 } as const;
+export const myPackSchema = z.object({ kind: z.enum(CONTENT_KINDS), locale: localeSchema, name: text(60) });
+/** One entry of a player's own pack. What `answers` and `options` mean depends on the kind; the server checks. */
+export const myPackItemSchema = z.object({
+  text: text(200),
+  answers: z.array(text(80)).max(5).default([]),
+  options: z.array(text(120)).max(4).default([]),
+});
+export type MyPackItem = z.infer<typeof myPackItemSchema>;

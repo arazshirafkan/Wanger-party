@@ -11,6 +11,7 @@ import {
 import { parseConfig } from './config.ts';
 import { isTerminal, transition } from './lifecycle.ts';
 import { Rng, type RngState } from './rng.ts';
+import { SCREEN } from './types.ts';
 import type { AnyGame, BaseState, ContentSource, EnginePlayer, GameContext, RoundRecord } from './types.ts';
 
 export const STARTING_MS = 3000;
@@ -294,7 +295,7 @@ export class GameRunner {
         ? {}
         : Object.fromEntries(
             seats
-              .filter((id) => this.s.players.some((p) => p.id === id))
+              .filter((id) => id === SCREEN || this.s.players.some((p) => p.id === id))
               .map((id) => [id, structuredClone(this.game.view(state, id, this.s.config))]),
           ),
       result: this.result(),

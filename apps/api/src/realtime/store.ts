@@ -1,8 +1,9 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { schema, type Db } from '@wanger/database';
 import type { GameRunner, RoundRecord, SerializedSession } from '@wanger/game-engine';
-import type { Locale, PartyState } from '@wanger/shared';
+import type { AudienceAge, Locale, PartyState } from '@wanger/shared';
 import { awardAchievements } from '../lib/achievements.ts';
+import { loadOwnPacks } from '../modules/packs.ts';
 
 const t = schema;
 export interface StoredSeat {
@@ -27,6 +28,9 @@ export interface StoredRoom {
   config: Record<string, unknown>;
   party: PartyState | null;
   tournamentMatch: string | null;
+  audienceAge: AudienceAge;
+  packs: string[];
+  usedContent: string[];
   activeSessionId: string | null;
 }
 export interface ActionRow {
@@ -41,6 +45,9 @@ export interface ActionRow {
 export class RoomStore {
   constructor(private db: Db) {}
 
+  loadPacks(ids: string[]) {
+    return loadOwnPacks(this.db, ids);
+  }
   async create(room: Omit<StoredRoom, 'id' | 'activeSessionId'>): Promise<string> {
     const [row] = await this.db.insert(t.rooms).values(room).returning({ id: t.rooms.id });
     return row!.id;

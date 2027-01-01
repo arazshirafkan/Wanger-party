@@ -57,7 +57,15 @@ export const mysteryMission = defineGame({
   fit: (m) => ({ minutes: Math.min(30, Math.max(5, m)) }),
 
   init(c, ctx): State {
-    const theme = c.mission === 'random' ? ctx.rng.pick(THEMES).id : c.mission;
+    const theme =
+      c.mission === 'random'
+        ? ctx.content.choose(
+            'mission',
+            THEMES.map((x) => x.id),
+            1,
+            ctx.rng,
+          )[0]!
+        : c.mission;
     const mission = buildMission(theme, Math.min(8, Math.max(4, ctx.players.length)), ctx.locale, ctx.rng);
     const s: State = {
       ...baseState(ctx, mission.stages.length),

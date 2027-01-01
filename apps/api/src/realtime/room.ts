@@ -4,6 +4,7 @@ import {
   AppError,
   containsBlockedText,
   ROOM_LIMITS,
+  type AudienceAge,
   type Avatar,
   type ClientMessage,
   type ErrorCode,
@@ -20,18 +21,23 @@ import {
   getGame,
   parseConfig,
   Rng,
+  SCREEN,
   type ActionOutcome,
   type AnyGame,
+  type ContentItem,
   type SerializedSession,
 } from '@wanger/game-engine';
 import { randomToken } from '../lib/crypto.ts';
 import type { ContentService } from '../lib/content.ts';
 import type { Metrics } from '../lib/metrics.ts';
+import type { ErrorReporter } from '../lib/reporter.ts';
+import { RoomContent } from './content.ts';
 import type { ActionRow, RoomStore, StoredRoom, StoredSeat } from './store.ts';
 
 /** What a room needs from a connection; the transport itself stays in socket.ts. */
 export interface Connection {
-  userId: string;
+  /** Null for a shared screen, which watches and never acts. */
+  userId: string | null;
   send(message: ServerMessage): void;
   close(reason: 'kicked' | 'left' | 'expired'): void;
 }
@@ -43,12 +49,15 @@ export interface RoomDeps {
   store: RoomStore;
   content: ContentService;
   metrics: Metrics;
+  reporter: ErrorReporter;
   log: FastifyBaseLogger;
   onClosed(room: Room): void;
   onFinished(room: Room, runner: GameRunner): void;
 }
 export const HOST_GRACE_MS = 45_000;
 export const EMPTY_ROOM_MS = 30 * 60_000;
+const MAX_SCREENS = 4;
+const REACTION_GAP_MS = 250;
 const SNAPSHOT_DELAY_MS = 1000;
 /** Placement points for the running total of a party night. */
 const PARTY_POINTS = [5, 3, 2];
@@ -73,12 +82,18 @@ export class Room {
   private pendingActions: ActionRow[] = [];
   private savedRounds = 0;
   private autoPaused = false;
+  private content: RoomContent;
+  private screens = new Set<Connection>();
+  private reactedAt = new Map<string, number>();
+  private readonly openedAt = Date.now();
 
   constructor(
     readonly data: StoredRoom,
     private deps: RoomDeps,
     private kicked = new Set<string>(),
-  ) {}
+  ) {
+    this.content = new RoomContent(deps.content, data);
+  }
 
   // ── Membership ────────────────────────────────────────────────────────────
   get code() {
@@ -155,7 +170,7 @@ export class Room {
     const game = getGame(saved.gameId);
     if (!game) return;
     try {
-      const runner = GameRunner.restore(saved, game, this.deps.content);
+      const runner = GameRunner.restore(saved, game, this.content);
       if (runner.status !== 'PAUSED' && !runner.isOver) runner.pause(savedAt);
       this.runner = runner;
       this.autoPaused = true;
@@ -165,7 +180,25 @@ export class Room {
     }
   }
 
-  connect(conn: Connection): void {
+  /** Switches the host's own question packs. Takes effect from the next draw. */
+  usePacks({ ids, items }: { ids: string[]; items: ContentItem[] }): void {
+    this.content.own = items;
+    if (ids.join() === this.data.packs.join()) return;
+    this.data.packs = ids;
+    this.saveRoom();
+    this.broadcastRoom();
+  }
+
+  /** A shared screen takes no seat, does not keep the room open and sees only what everyone may see. */
+  connectScreen(conn: Connection): void {
+    if (this.closed) throw new AppError('ROOM_CLOSED', 410);
+    if (this.data.locked) throw new AppError('ROOM_LOCKED', 403);
+    if (this.screens.size >= MAX_SCREENS) throw new AppError('ROOM_FULL', 409);
+    this.screens.add(conn);
+    this.broadcastRoom();
+    this.sendGame(conn);
+  }
+  connect(conn: Connection & { userId: string }): void {
     const set = this.connections.get(conn.userId) ?? new Set();
     this.connections.set(conn.userId, set.add(conn));
     this.emptySince = null;
@@ -179,6 +212,10 @@ export class Room {
     this.broadcastGame();
   }
   disconnect(conn: Connection): void {
+    if (conn.userId === null) {
+      if (this.screens.delete(conn) && !this.closed) this.broadcastRoom();
+      return;
+    }
     const set = this.connections.get(conn.userId);
     if (!set?.delete(conn)) return;
     if (set.size) return;
@@ -206,6 +243,11 @@ export class Room {
     if (this.emptySince !== null && now - this.emptySince >= EMPTY_ROOM_MS) void this.close('expired');
   }
   private setHost(userId: string) {
+    // Packs belong to the person, not to the room, so they leave with the host.
+    if (this.data.hostUserId !== userId) {
+      this.data.packs = [];
+      this.content.own = [];
+    }
     this.data.hostUserId = userId;
     this.hostAwaySince = this.isConnected(userId) ? null : Date.now();
     const seat = this.seats.find((s) => s.userId === userId && s.isPrimary);
@@ -254,8 +296,10 @@ export class Room {
       this.finish();
       this.deps.metrics.track('room_abandoned');
     }
-    for (const set of this.connections.values()) for (const c of set) c.close(reason);
+    for (const c of this.everyConnection()) c.close(reason);
     this.connections.clear();
+    this.screens.clear();
+    this.deps.metrics.track('room_closed', '', ((this.emptySince ?? Date.now()) - this.openedAt) / 60_000);
     this.deps.onClosed(this);
     await this.persist(() => this.deps.store.close(this.data.id));
   }
@@ -269,9 +313,11 @@ export class Room {
         conn.send({ t: 'room', room: this.snapshotFor(conn.userId) });
         return this.sendGame(conn);
       case 'act':
+        if (conn.userId === null) throw new AppError('FORBIDDEN', 403);
         this.act(conn.userId, message);
         return conn.send({ t: 'ok', id: message.id });
       case 'cmd':
+        if (conn.userId === null) throw new AppError('FORBIDDEN', 403);
         this.command(conn.userId, message.cmd);
         return conn.send({ t: 'ok', id: message.id });
     }
@@ -324,6 +370,15 @@ export class Room {
       case 'ready':
         this.seats.find((s) => s.userId === userId && s.isPrimary)!.ready = cmd.ready || isHost;
         return this.broadcastRoom();
+      case 'react': {
+        // Only between games: during one, a reaction could pass on a secret.
+        idle();
+        const now = Date.now();
+        if (now - (this.reactedAt.get(userId) ?? 0) < REACTION_GAP_MS) return;
+        this.reactedAt.set(userId, now);
+        const seat = this.seats.find((s) => s.userId === userId && s.isPrimary)!;
+        return this.broadcast({ t: 'reaction', seat: seat.id, reaction: cmd.reaction });
+      }
       case 'add-seat': {
         idle();
         if (containsBlockedText(cmd.name)) throw new AppError('TEXT_BLOCKED');
@@ -372,7 +427,7 @@ export class Room {
         if (cmd.visibility === 'public' && !this.deps.content.flag('public-rooms'))
           throw new AppError('FEATURE_DISABLED', 403);
         if (cmd.locale !== undefined) idle();
-        for (const k of ['name', 'visibility', 'locked', 'capacity', 'locale'] as const) {
+        for (const k of ['name', 'visibility', 'locked', 'capacity', 'locale', 'audienceAge'] as const) {
           if (cmd[k] !== undefined) Object.assign(this.data, { [k]: cmd[k] });
         }
         this.saveRoom();
@@ -449,6 +504,10 @@ export class Room {
         idle();
         this.data.party = null;
         return this.toLobby();
+      case 'disconnect-screens':
+        for (const c of [...this.screens]) c.close('kicked');
+        this.screens.clear();
+        return this.broadcastRoom();
     }
   }
 
@@ -500,7 +559,7 @@ export class Room {
       game,
       locale: this.data.locale,
       config: this.data.config,
-      content: this.deps.content,
+      content: this.content,
       now: Date.now(),
       players: playing.map((s) => ({ id: s.id, name: s.name, team: wantsTeams ? s.team : null })),
     });
@@ -510,6 +569,7 @@ export class Room {
     this.data.activeSessionId = runner.sessionId;
     this.deps.metrics.track('game_started', game.id);
     void this.persist(() => this.deps.store.startSession(this.data.id, runner));
+    this.saveUsedContent();
     this.schedule();
     this.broadcastRoom();
     this.broadcastGame();
@@ -535,7 +595,7 @@ export class Room {
           else this.schedule();
         } catch (err) {
           // A faulty rule must not take the server down with it.
-          this.deps.log.error({ err, room: this.data.id, game: this.data.gameId }, 'game timer failed');
+          this.deps.reporter.capture('game', err, this.data.gameId ?? '');
           this.deps.metrics.track('game_error', this.data.gameId ?? '');
           this.runner?.stop('CANCELLED');
           this.finish();
@@ -570,6 +630,7 @@ export class Room {
       await this.deps.store.finishSession(this.data.id, runner, owners, Boolean(party));
       if (result) this.deps.onFinished(this, runner);
     });
+    this.saveUsedContent();
     this.broadcastRoom();
   }
 
@@ -592,6 +653,11 @@ export class Room {
   private saveSoon() {
     this.flushTimer ??= setTimeout(() => void this.flush(), SNAPSHOT_DELAY_MS);
   }
+  private saveUsedContent() {
+    if (!this.content.dirty) return;
+    this.content.dirty = false;
+    this.saveRoom();
+  }
   private takeUnsaved() {
     if (this.flushTimer) clearTimeout(this.flushTimer);
     this.flushTimer = null;
@@ -604,6 +670,7 @@ export class Room {
   }
   /** Writes outstanding state and waits for the queue. Used on a timer and at shutdown. */
   async flush(): Promise<void> {
+    this.saveUsedContent();
     if (this.isLive) {
       const { data, actions, rounds } = this.takeUnsaved();
       void this.persist(() => this.deps.store.snapshot(data, actions, rounds));
@@ -625,7 +692,7 @@ export class Room {
       ? 'READY'
       : 'WAITING_FOR_PLAYERS';
   }
-  snapshotFor(userId: string): RoomSnapshot {
+  snapshotFor(userId: string | null): RoomSnapshot {
     const d = this.data;
     return {
       code: d.code,
@@ -640,6 +707,9 @@ export class Room {
       config: d.config,
       party: d.party,
       tournamentMatchId: d.tournamentMatch,
+      audienceAge: d.audienceAge,
+      packs: d.packs,
+      screens: this.screens.size,
       seats: this.seats.map((s) => ({
         id: s.id,
         deviceId: this.deviceId(s.userId),
@@ -664,20 +734,28 @@ export class Room {
     return this.seats.find((s) => s.id === seatId)?.userId ?? null;
   }
 
+  private *everyConnection() {
+    for (const set of this.connections.values()) yield* [...set];
+    yield* [...this.screens];
+  }
   private broadcast(message: ServerMessage) {
-    for (const set of this.connections.values()) for (const c of set) c.send(message);
+    for (const c of this.everyConnection()) c.send(message);
   }
   private broadcastRoom() {
     for (const [userId, set] of this.connections) {
       const room = this.snapshotFor(userId);
       for (const c of set) c.send({ t: 'room', room });
     }
+    if (this.screens.size) {
+      const room = this.snapshotFor(null);
+      for (const c of this.screens) c.send({ t: 'room', room });
+    }
   }
   private broadcastGame() {
-    for (const set of this.connections.values()) for (const c of set) this.sendGame(c);
+    for (const c of this.everyConnection()) this.sendGame(c);
   }
   private sendGame(conn: Connection) {
-    const seats = this.seats.filter((s) => s.userId === conn.userId).map((s) => s.id);
+    const seats = conn.userId === null ? [SCREEN] : this.seats.filter((s) => s.userId === conn.userId).map((s) => s.id);
     conn.send({ t: 'game', game: this.runner?.snapshotFor(seats, Date.now()) ?? null });
   }
 }
@@ -691,4 +769,5 @@ export type NewRoom = {
   gameId?: string;
   party?: PartyState;
   tournamentMatch?: string;
+  audienceAge?: AudienceAge;
 };

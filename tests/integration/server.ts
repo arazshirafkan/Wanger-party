@@ -142,6 +142,10 @@ export class Player {
     readonly ws: WebSocket,
   ) {}
 
+  /** A television: no account, no seat. */
+  static screen(server: TestServer, code: string): Promise<Player> {
+    return Player.connect(server.client(), `${code}&screen=1`);
+  }
   static async connect(client: Client, code: string, headers: Record<string, string> = {}): Promise<Player> {
     const ws = new WebSocket(`ws://${client.server.base}/ws?room=${code}`, {
       headers: { origin: ORIGIN, cookie: client.cookie, ...headers },

@@ -39,6 +39,8 @@ const schema = z
     GOOGLE_TOKEN_URL: z.string().default('https://oauth2.googleapis.com/token'),
     GOOGLE_USERINFO_URL: z.string().default('https://openidconnect.googleapis.com/v1/userinfo'),
     METRICS_TOKEN: optional,
+    /** Receives unexpected errors as JSON, for alerting or an error tracker. */
+    ERROR_WEBHOOK_URL: optional.pipe(z.url().optional()),
     WEB_DIST: optional,
     LOG_LEVEL: z.string().default('info'),
     /** Multiplies request limits. Only for load tests; refused in production. */

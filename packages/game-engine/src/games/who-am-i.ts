@@ -14,7 +14,7 @@ import {
   plurality,
   record,
 } from '../core/helpers.ts';
-import { defineGame, type BaseState, type GameContext } from '../core/types.ts';
+import { defineGame, SCREEN, type BaseState, type GameContext } from '../core/types.ts';
 
 const TOPICS = ['history', 'science', 'arts', 'fiction', 'animals', 'jobs'] as const;
 const fields = {
@@ -153,14 +153,17 @@ export const whoAmI = defineGame({
       characters: Object.fromEntries(
         Object.entries(s.characters).map(([id, ch]) => [
           id,
-          id === me && !s.solved.includes(me) && !final ? null : { text: ch.text, category: ch.category },
+          // A shared screen is visible to everyone, so it can only show characters that are out.
+          (id === me || me === SCREEN) && !s.solved.includes(id) && !final
+            ? null
+            : { text: ch.text, category: ch.category },
         ]),
       ),
       entries: s.entries.slice(-50),
       myVote: s.votes[me] ?? null,
       voted: Object.keys(s.votes),
       solved: s.solved,
-      cluesLeft: c.clues ? s.characters[me]!.clues.length - (s.cluesUsed[me] ?? 0) : 0,
+      cluesLeft: c.clues && me in s.characters ? s.characters[me]!.clues.length - (s.cluesUsed[me] ?? 0) : 0,
       turnsLeft: c.cycles - (s.turnsTaken[me] ?? 0),
     };
   },

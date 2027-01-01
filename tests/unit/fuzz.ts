@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AppError, type Locale } from '@wanger/shared';
-import { GameRunner, GAMES, Rng, type AnyGame } from '@wanger/game-engine';
+import { GameRunner, GAMES, Rng, SCREEN, type AnyGame } from '@wanger/game-engine';
 import { Table, testContent } from './harness.ts';
 
 type Act = Record<string, unknown>;
@@ -185,6 +185,10 @@ function simulate(game: AnyGame, n: number, config: Act, r: Rng, locale: Locale)
       expect(snap.deadline, `no deadline in ${s.phase}`).not.toBeNull();
       for (const id of snap.pending) expect(s.order).toContain(id);
     }
+    // A shared screen is nobody: it must always be drawable, and never be waited for.
+    const screen = t.runner.snapshotFor([SCREEN], t.now);
+    expect(screen.pending).not.toContain(SCREEN);
+    expect(JSON.stringify(screen.views[SCREEN]), `screen in ${s.phase}`).toMatch(/^\{/);
     for (const v of Object.values(s.scores)) expect(Number.isFinite(v)).toBe(true);
   }
   return t;

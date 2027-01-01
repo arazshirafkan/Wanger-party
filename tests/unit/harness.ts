@@ -25,6 +25,7 @@ export const testContent: ContentSource = {
     );
     return rng.sample(pool, q.count);
   },
+  choose: (_list, ids, count, rng) => rng.sample([...ids], count),
   isWord: isDictionaryWord,
 };
 
