@@ -361,7 +361,7 @@ export function Invitations() {
                         {date(i.createdAt, { timeStyle: 'short', dateStyle: 'medium' })}
                       </span>
                     </p>
-                    <Button size="sm" onClick={() => void navigate(`/room/${i.code}`)}>
+                    <Button size="sm" onClick={() => void navigate(`/room/${i.code}`, { state: { join: true } })}>
                       {t('room.join')}
                     </Button>
                     <Button size="sm" variant="quiet" onClick={() => decline.mutate(i.id)}>

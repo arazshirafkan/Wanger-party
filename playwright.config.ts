@@ -14,6 +14,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
     locale: 'en-US',
+    actionTimeout: 15_000,
     viewport: { width: 1100, height: 850 },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',

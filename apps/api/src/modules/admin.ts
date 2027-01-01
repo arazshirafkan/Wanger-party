@@ -396,7 +396,7 @@ export function adminRoutes(app: FastifyInstance, services: Services): void {
         name: t.questionPacks.name,
         minAge: t.questionPacks.minAge,
         status: t.questionPacks.status,
-        questions: sql<number>`(select count(*)::int from ${t.questions} q where q.pack_id = ${t.questionPacks.id} and q.deleted_at is null)`,
+        questions: sql<number>`(select count(*)::int from ${t.questions} q where q.pack_id = ${t.questionPacks}.id and q.deleted_at is null)`,
       })
       .from(t.questionPacks)
       .orderBy(t.questionPacks.kind, t.questionPacks.locale, t.questionPacks.name);

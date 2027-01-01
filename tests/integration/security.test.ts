@@ -200,6 +200,8 @@ describe('administration', () => {
         })
       ).json.error.params.field,
     ).toBe('options');
+    const before = (await admin.ok('GET', '/api/admin/packs')).items.find((p: { id: string }) => p.id === pack.id);
+    expect(before).toMatchObject({ name: 'Extra', questions: 0 });
     await admin.ok('POST', `/api/admin/packs/${pack.id}/questions`, {
       category: 'general',
       difficulty: 1,

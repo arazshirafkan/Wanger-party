@@ -183,7 +183,7 @@ export function TournamentPage() {
   const leave = useSend(() => api('POST', `${url}/leave`), { refresh });
   const start = useSend(() => api('POST', `${url}/start`), { refresh });
   const play = useSend((id: string) => api<{ code: string }>('POST', `${url}/matches/${id}/room`), {
-    onSuccess: (r) => void navigate(`/room/${r.code}`),
+    onSuccess: (r) => void navigate(`/room/${r.code}`, { state: { join: true } }),
   });
   const [scoring, setScoring] = useState<Detail['matches'][number] | null>(null);
   if (!me && !loading)

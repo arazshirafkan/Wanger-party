@@ -1,5 +1,5 @@
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { useStore } from 'zustand';
 import { roomCodeSchema } from '@wanger/shared';
 import { Button, Card, Spinner } from '@wanger/ui';
@@ -46,6 +46,13 @@ function JoinRoom({ card }: { card: RoomCard }) {
   const guest = useGuest();
   const join = useSend(() => api('POST', `/api/rooms/${card.code}/join`), {
     onSuccess: () => void queryClient.resetQueries({ queryKey: [`/api/rooms/${card.code}`] }),
+  });
+  // An accepted invitation or a tournament match already said yes; asking again is one tap too many.
+  const asked = useRef((useLocation().state as { join?: boolean } | null)?.join === true);
+  useEffect(() => {
+    if (!asked.current || !me || card.locked) return;
+    asked.current = false;
+    join.mutate();
   });
   const submit = async (e: FormEvent) => {
     e.preventDefault();
