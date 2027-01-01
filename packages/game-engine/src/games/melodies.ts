@@ -182,4 +182,83 @@ export const MELODIES: Melody[] = [
     notes:
       'A3:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 E4:1 D#4:0.5 B3:0.5 D#4:1 D4:0.5 A#3:0.5 D4:1 A3:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 E4:0.5 A4:0.5 G4:0.5 E4:0.5 C4:0.5 E4:0.5 G4:2',
   },
+  {
+    id: 'happy-birthday',
+    title: { en: ['Happy Birthday', 'Happy Birthday to You'], fa: ['تولدت مبارک', 'تولد تولد'] },
+    composer: { en: 'Patty and Mildred Hill', fa: 'پتی و میلدرد هیل' },
+    tempo: 110,
+    notes:
+      'G4:0.75 G4:0.25 A4:1 G4:1 C5:1 B4:2 G4:0.75 G4:0.25 A4:1 G4:1 D5:1 C5:2 G4:0.75 G4:0.25 G5:1 E5:1 C5:1 B4:1 A4:1 F5:0.75 F5:0.25 E5:1 C5:1 D5:1 C5:2',
+  },
+  {
+    id: 'korobeiniki',
+    title: { en: ['Korobeiniki', 'Tetris'], fa: ['کوروبینیکی', 'آهنگ تتریس', 'تتریس', 'آتاری'] },
+    composer: { en: 'Traditional Russian', fa: 'سنتی روسی' },
+    tempo: 150,
+    notes:
+      'E5:1 B4:0.5 C5:0.5 D5:1 C5:0.5 B4:0.5 A4:1 A4:0.5 C5:0.5 E5:1 D5:0.5 C5:0.5 B4:1.5 C5:0.5 D5:1 E5:1 C5:1 A4:1 A4:2',
+  },
+  {
+    id: 'spring',
+    title: {
+      en: ['Spring', 'The Four Seasons', 'Spring from The Four Seasons'],
+      fa: ['بهار ویوالدی', 'چهار فصل', 'بهار'],
+    },
+    composer: { en: 'Antonio Vivaldi', fa: 'آنتونیو ویوالدی' },
+    tempo: 100,
+    notes:
+      'C4:0.5 E4:0.5 E4:0.5 E4:0.5 D4:0.25 C4:0.25 G4:1.5 G4:0.25 F4:0.25 E4:0.5 E4:0.5 E4:0.5 D4:0.25 C4:0.25 G4:1.5',
+  },
+  {
+    id: 'can-can',
+    title: { en: ['Can-Can', 'Galop Infernal', 'Orpheus in the Underworld'], fa: ['کن‌کن', 'رقص کن‌کن'] },
+    composer: { en: 'Jacques Offenbach', fa: 'ژاک اوفنباخ' },
+    tempo: 150,
+    notes:
+      'C4:2 D4:0.5 F4:0.5 E4:0.5 D4:0.5 G4:1 G4:1 G4:0.5 A4:0.5 E4:0.5 F4:0.5 D4:1 D4:1 D4:0.5 F4:0.5 E4:0.5 D4:0.5 C4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 F4:0.5 E4:0.5 D4:0.5 C4:2',
+  },
+  {
+    id: 'blue-danube',
+    title: { en: ['The Blue Danube', 'Blue Danube'], fa: ['دانوب آبی', 'والس دانوب آبی'] },
+    composer: { en: 'Johann Strauss II', fa: 'یوهان اشتراوس دوم' },
+    tempo: 170,
+    notes: 'D4:1 D4:1 F#4:1 A4:1 A4:2 A5:1 A5:2 F#5:1 F#5:2 D4:1 D4:1 F#4:1 A4:1 A4:2 A5:1 A5:2 G5:1 G5:2',
+  },
+  {
+    id: 'brahms-lullaby',
+    title: { en: ["Brahms's Lullaby", 'Lullaby', 'Cradle Song'], fa: ['لالایی برامس', 'لالایی'] },
+    composer: { en: 'Johannes Brahms', fa: 'یوهانس برامس' },
+    tempo: 80,
+    notes:
+      'E4:0.5 E4:0.5 G4:1.5 E4:0.5 E4:1 G4:2 E4:0.5 G4:0.5 C5:1 B4:1.5 A4:0.5 A4:1 G4:1 D4:0.5 E4:0.5 F4:1 D4:1 D4:0.5 E4:0.5 F4:2 D4:0.5 F4:0.5 B4:0.5 A4:0.5 G4:1 B4:1 C5:2',
+  },
+  {
+    id: 'minuet-in-g',
+    title: { en: ['Minuet in G', 'Minuet'], fa: ['منوئه در سل ماژور', 'منوئت'] },
+    composer: { en: 'Christian Petzold', fa: 'کریستیان پتسولد' },
+    tempo: 130,
+    notes: 'D5:1 G4:0.5 A4:0.5 B4:0.5 C5:0.5 D5:1 G4:1 G4:1 E5:1 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 G5:1 G4:1 G4:1',
+  },
+  {
+    id: 'cucaracha',
+    title: { en: ['La Cucaracha'], fa: ['لا کوکاراچا'] },
+    composer: { en: 'Traditional Mexican', fa: 'سنتی مکزیکی' },
+    tempo: 130,
+    notes:
+      'C4:0.5 C4:0.5 C4:0.5 F4:1.5 A4:1 C4:0.5 C4:0.5 C4:0.5 F4:1.5 A4:2 F4:1 F4:0.5 E4:0.5 E4:0.5 D4:0.5 D4:0.5 C4:1.5',
+  },
+  {
+    id: 'donna-e-mobile',
+    title: { en: ['La donna è mobile', 'La donna e mobile', 'Rigoletto'], fa: ['زن بی‌ثبات است', 'ریگولتو'] },
+    composer: { en: 'Giuseppe Verdi', fa: 'جوزپه وردی' },
+    tempo: 160,
+    notes: 'E4:1 E4:1 E4:1 G4:1.5 F4:0.5 D4:2 -:1 D4:1 D4:1 D4:1 F4:1.5 E4:0.5 C4:2',
+  },
+  {
+    id: 'sakura',
+    title: { en: ['Sakura Sakura', 'Sakura'], fa: ['ساکورا', 'شکوفه‌های گیلاس'] },
+    composer: { en: 'Traditional Japanese', fa: 'سنتی ژاپنی' },
+    tempo: 80,
+    notes: 'A4:1 A4:1 B4:2 A4:1 A4:1 B4:2 A4:1 B4:1 C5:1 B4:1 A4:1 B4:0.5 A4:0.5 F4:2',
+  },
 ];

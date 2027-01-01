@@ -21,6 +21,7 @@ interface View {
   dj: string | null;
   melody: { tempo: number; notes: string } | null;
   choices: string[];
+  ideas: { title: string; artist: string }[];
   solved: string[];
   iSolved: boolean;
   triesLeft: number;
@@ -73,6 +74,27 @@ export default function GuessTheSong(p: GameProps<View>) {
               });
             }}
           >
+            {v.ideas.length > 0 && (
+              <div className="grid gap-2">
+                <p className="font-semibold">{t('song.ideas')}</p>
+                <div className="flex flex-wrap gap-2">
+                  {v.ideas.map((x) => (
+                    <Button
+                      key={x.title}
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setTitle(x.title);
+                        setArtist(x.artist);
+                      }}
+                    >
+                      <bdi>{x.title}</bdi>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
             <TextField
               label={t('song.title')}
               dir="auto"

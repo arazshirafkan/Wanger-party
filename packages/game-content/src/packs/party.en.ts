@@ -64,7 +64,55 @@ stories|2|Robin Hood
 stories|2|Sleeping Beauty
 stories|3|Around the World in Eighty Days
 stories|3|Treasure Island
-stories|3|The Emperor's New Clothes`,
+stories|3|The Emperor's New Clothes
+actions|1|Eating ice cream on a hot day
+actions|1|Tying your shoelaces
+actions|1|Skipping rope
+actions|1|Fishing
+actions|1|A sneeze that will not come
+actions|2|Walking on ice
+actions|2|Chopping onions
+actions|2|Losing your keys
+actions|2|Running for the bus
+actions|2|Washing a window
+actions|2|Waking up to an alarm
+actions|2|Blowing out birthday candles
+actions|3|Taking a group photo
+actions|3|Looking for a parking space
+actions|3|Catching a fly by hand
+actions|3|Haggling at a market
+animals|1|Cat
+animals|1|Chicken
+animals|1|Frog
+animals|2|Peacock
+animals|2|Gorilla
+animals|2|Spider
+animals|2|Ostrich
+animals|3|Octopus
+animals|3|Snail
+jobs|1|Driver
+jobs|1|Teacher
+jobs|2|Tailor
+jobs|2|Delivery courier
+jobs|2|Magician
+jobs|3|Tightrope walker
+jobs|3|Detective
+jobs|3|News presenter
+objects|1|Glasses
+objects|1|Ball
+objects|2|Old television
+objects|2|Coffee machine
+objects|3|A lost remote control
+objects|3|A pen that will not write
+emotions|2|Shy
+emotions|2|Excited
+emotions|3|Confused
+emotions|3|Relieved
+stories|1|Aladdin
+stories|2|Puss in Boots
+stories|2|Hansel and Gretel
+stories|3|Alice in Wonderland
+stories|3|Romeo and Juliet`,
   // category | answer ; accepted alternatives
   secret: `
 animal|Giraffe
@@ -110,7 +158,49 @@ place|Cinema;Movie theater
 place|Desert
 place|Supermarket
 place|Volcano
-place|Museum`,
+place|Museum
+animal|Elephant
+animal|Lion
+animal|Bear
+animal|Cat
+animal|Ant
+animal|Spider
+animal|Crocodile;Alligator
+animal|Horse
+animal|Bat
+animal|Ostrich
+animal|Snake
+animal|Peacock
+object|Glasses;Spectacles
+object|Camera
+object|Fridge;Refrigerator
+object|Blanket
+object|Book
+object|Spoon
+object|Carpet;Rug
+object|Telephone;Phone
+object|Needle
+object|Ball
+object|Fan
+object|Suitcase
+food|Apple
+food|Banana
+food|Ice cream
+food|Yoghurt;Yogurt
+food|Egg
+food|Walnut
+food|Lemon
+food|Chips;Fries;French fries
+place|School
+place|Petrol station;Gas station
+place|Stadium
+place|Restaurant
+place|Bridge
+place|Cave
+place|South Pole;Antarctica
+place|Amusement park;Theme park
+place|Underground;Subway;Metro
+place|The Moon;Moon`,
   // category | name ; alternatives | clue | clue | clue
   character: `
 history|Cleopatra|I ruled by the Nile.|I was the last queen of an ancient dynasty.|My name begins with C.
@@ -158,7 +248,30 @@ jobs|Chef;Cook|I work with fire and knives.|I wear white.|I make your dinner.
 jobs|Teacher|I ask questions I know the answer to.|I work with a board.|You see me at school.
 jobs|Pilot|I wear a uniform.|I see a lot of clouds.|I fly planes.
 jobs|Farmer|I get up early.|The weather matters to me.|I grow food.
-jobs|Firefighter|I slide down a pole.|I drive a red truck.|I carry a hose.`,
+jobs|Firefighter|I slide down a pole.|I drive a red truck.|I carry a hose.
+history|Napoleon Bonaparte;Napoleon|I was an emperor.|I died in exile on an island.|I lost at Waterloo.
+history|Alexander the Great;Alexander|I became king very young.|I marched from Greece to India.|Aristotle was my teacher.
+history|Christopher Columbus;Columbus|I sailed with three ships.|I was looking for a way to Asia.|I reached the Americas in 1492.
+science|Thomas Edison;Edison|I held over a thousand patents.|I built a machine that played sound.|People link me with the light bulb.
+science|Louis Pasteur;Pasteur|I studied tiny living things.|I made a vaccine against rabies.|Milk is treated with a method named after me.
+science|Omar Khayyam;Khayyam|I was a mathematician and a poet.|I helped reform a calendar.|My quatrains are famous.
+arts|Pablo Picasso;Picasso|I was a Spanish painter.|For a while I painted everything in blue.|I made Guernica.
+arts|Charlie Chaplin;Chaplin|I made people laugh without words.|I walked in a funny way with a cane.|I played the Tramp.
+arts|Agatha Christie|I wrote many mysteries.|One takes place on a train.|I created Hercule Poirot.
+arts|Hafez|I was a Persian poet.|People use my book to tell fortunes.|My tomb is in Shiraz.
+fiction|Little Red Riding Hood;Red Riding Hood|I visit my grandmother.|I wear a hood.|I met a wolf.
+fiction|Snow White|I lived with seven friends.|I ate a bad apple.|A mirror talked about me.
+fiction|King Arthur;Arthur|I pulled a sword from a stone.|My table was round.|My castle was Camelot.
+fiction|Scheherazade|I tell stories.|I always stop before the end.|A thousand and one nights are mine.
+fiction|Don Quixote|I read too many books.|My friend is Sancho.|I fought windmills.
+animals|Rabbit|My ears are long.|I live in a burrow.|I hop.
+animals|Spider|I have eight legs.|I weave.|I eat flies.
+animals|Owl|I am awake at night.|I can turn my head very far.|I hoot.
+animals|Bee;Honeybee|I have a queen.|I dance to give directions.|I make honey.
+jobs|Doctor|My handwriting is famous.|I listen to hearts.|I write prescriptions.
+jobs|Baker|I start before sunrise.|My hands are covered in flour.|I make bread.
+jobs|Tailor|I always have a tape measure.|I work with needle and thread.|I make suits.
+jobs|Referee|Both sides complain about me.|I have a whistle.|I carry yellow and red cards.`,
   // option | option
   dilemma: `
 Be able to fly|Be able to breathe underwater
@@ -192,7 +305,45 @@ Have hands that glow|Have hair that changes colour
 Be able to draw anything|Be able to play any instrument
 Spend a day as your pet|Let your pet spend a day as you
 Find a hidden treasure|Find a hidden room in your house
-Read minds|Be invisible`,
+Read minds|Be invisible
+Always be stuck in traffic|Always be stuck in a queue
+Give up tea|Give up coffee
+Live in the mountains|Live by the sea
+Always have to shout|Always have to whisper
+Have a car that flies|Have a house that walks
+Wear the same outfit every day|Wear a strange outfit every day
+A week without internet|A week without sweets
+Make every animal sound|Walk like every animal
+Direct a film|Star in a film
+Be the strongest person alive|Be the fastest person alive
+Smell of fried onions|Smell of garlic
+Choose your dreams|Never need to sleep
+Have an imaginary friend|Have a twin
+Have read every book|Have seen every country
+Be as tall as a giraffe|Be as small as a cat
+Wear sandals in winter|Wear a coat in summer
+Eat soup with a fork|Eat cake with chopsticks
+Hiccup whenever you laugh|Dance whenever you sneeze
+Live in a comedy|Live in an adventure film
+Be the teacher for a week|Be the head of the school for a week
+Always know the time|Always know which way is north
+Arrive first at every party|Leave last from every party
+Have beautiful handwriting|Have a beautiful voice
+Swim with a shark|Camp with a bear
+Never get lost|Never lose anything
+Interpret for animals|Guide tourists in space
+A home full of plants|A home full of books
+Always be the host|Always be the guest
+Eat sweet pizza|Eat salty ice cream
+Have green hair|Have pink eyebrows
+Make a great invention|Find an unknown island
+Win a laughing contest|Win a contest of not laughing
+Look after ten kittens|Look after one baby elephant
+Be a child for a day|Be a hundred for a day
+Have rain every day|Never have rain again
+Sleep on a cloud|Sleep on the water
+Have everyone laugh at your jokes|Have everyone follow your advice
+Go round the world by train|Go round the world by ship`,
   five: `
 Name three yellow things
 Name three animals with stripes
@@ -233,7 +384,41 @@ Name three pizza toppings
 Name three things that are soft
 Name three things you take on a trip
 Name three birds
-Name three things that melt`,
+Name three things that melt
+Name three green things
+Name three blue things
+Name three rivers or lakes
+Name three desserts
+Name three things in a fridge
+Name three jungle animals
+Name three things that start with "B"
+Name three things that start with "S"
+Name three names for a girl
+Name three names for a boy
+Name three Olympic sports
+Name three things you see on a plane
+Name three things you do in winter
+Name three things you do in summer
+Name three sharp things
+Name three kinds of bread
+Name three things you can write with
+Name three proverbs
+Name three words that rhyme with "day"
+Name three sticky things
+Name three rooms in a house
+Name three drinks
+Name three insects
+Name three wooden things
+Name three playground games
+Name three farm animals
+Name three heavy things
+Name three things you do every morning
+Name three soups
+Name three things sold at a market
+Name three things that give light
+Name three excuses for missing homework
+Name three singers or bands
+Name three countries in Asia`,
   // difficulty | word ; alternatives
   draw: `
 1|Sun
@@ -279,5 +464,49 @@ Name three things that melt`,
 3|Treasure map
 3|Solar system
 3|Echo
-3|Homework`,
+3|Homework
+1|Butterfly
+1|Eye
+1|Hand
+1|Shoe
+1|Hat
+1|Glasses
+1|Cloud
+1|Rain
+1|Egg
+1|Heart
+1|Table
+1|Chair
+1|Banana
+1|Carrot
+1|Snake
+1|Light bulb;Lamp
+2|Elephant
+2|Giraffe
+2|Aeroplane;Airplane;Plane
+2|Train
+2|Robot
+2|Penguin
+2|Ice cream
+2|Birthday cake;Cake
+2|Camera
+2|Clock;Watch
+2|Teapot
+2|Crab
+2|Palm tree
+2|Astronaut
+2|Candle
+2|Hedgehog
+2|Mermaid
+2|Scarecrow
+3|Dream
+3|Lost
+3|Party
+3|Treasure island
+3|Journey
+3|Storm
+3|Recycling
+3|Fishing
+3|Time
+3|Gift shop`,
 };

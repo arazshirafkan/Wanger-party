@@ -40,3 +40,19 @@ launch in.
 | Bridal Chorus                    | Richard Wagner           |
 | Turkish March                    | Wolfgang Amadeus Mozart  |
 | In the Hall of the Mountain King | Edvard Grieg             |
+| Happy Birthday                   | Patty and Mildred Hill   |
+| Korobeiniki                      | Traditional Russian      |
+| Spring                           | Antonio Vivaldi          |
+| Can-Can                          | Jacques Offenbach        |
+| The Blue Danube                  | Johann Strauss II        |
+| Brahms's Lullaby                 | Johannes Brahms          |
+| Minuet in G                      | Christian Petzold        |
+| La Cucaracha                     | Traditional Mexican      |
+| La donna è mobile                | Giuseppe Verdi           |
+| Sakura Sakura                    | Traditional Japanese     |
+
+"Happy Birthday" has been in the public domain in the United States since 2016 and in the European Union since 2017.
+
+No Iranian melody is included. Most well-known Iranian songs are still protected, and for the traditional ones we found
+no transcription we could check note by note. Instead, when a player hums the song, the game suggests well-known Iranian
+songs by title only. Titles alone carry no copyright.

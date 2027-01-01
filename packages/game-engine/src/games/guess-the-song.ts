@@ -14,6 +14,7 @@ import {
   record,
 } from '../core/helpers.ts';
 import { defineGame, type BaseState, type GameContext } from '../core/types.ts';
+import { HUMS } from './hums.ts';
 import { MELODIES, type Melody } from './melodies.ts';
 
 const fields = {
@@ -26,6 +27,8 @@ interface State extends BaseState {
   melodies: string[];
   choices: string[];
   dj: string | null;
+  /** Songs suggested to the DJ. */
+  ideas: string[];
   song: { title: string; artist: string; answers: string[] } | null;
   solved: Record<string, number>;
   tries: Record<string, number>;
@@ -43,7 +46,7 @@ const byId = (id: string) => MELODIES.find((m) => m.id === id)!;
 
 export const guessTheSong = defineGame({
   id: 'guess-the-song',
-  version: 1,
+  version: 2,
   categoryId: 'music-audio',
   tags: ['music', 'listening', 'family', 'quick'],
   minPlayers: 2,
@@ -74,6 +77,7 @@ export const guessTheSong = defineGame({
           : [],
       choices: [],
       dj: null,
+      ideas: [],
       song: null,
       solved: {},
       tries: {},
@@ -133,6 +137,8 @@ export const guessTheSong = defineGame({
       // Notes only. The client synthesizes them; no title or file name is sent.
       melody: melody && { tempo: melody.tempo, notes: melody.notes },
       choices: s.choices,
+      ideas:
+        me === s.dj && s.phase === 'loading' ? [...HUMS.fa, ...HUMS.en].filter((h) => s.ideas.includes(h.title)) : [],
       solved: Object.keys(s.solved),
       iSolved: me in s.solved,
       triesLeft: (s.choices.length ? 1 : MAX_TYPED_TRIES) - (s.tries[me] ?? 0),
@@ -148,6 +154,12 @@ function begin(s: State, c: Config, ctx: GameContext) {
   Object.assign(s, { song: null, solved: {}, tries: {}, gained: {}, choices: [] });
   if (c.source === 'dj') {
     s.dj = nextPlayer(s.order, s.dj)!;
+    s.ideas = ctx.content.choose(
+      `hum-${ctx.locale}`,
+      HUMS[ctx.locale].map((h) => h.title),
+      4,
+      ctx.rng,
+    );
     return enter(s, 'loading', 90, ctx);
   }
   const m = byId(s.melodies[s.round - 1]!);

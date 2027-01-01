@@ -74,4 +74,108 @@ everyday|2|How many sides does a hexagon have?|6|5|7|8|Honeycomb cells are hexag
 everyday|2|Which shape is a standard stop sign in most countries?|Octagon|Circle|Triangle|Square|The shape can be recognised from behind.
 everyday|3|How many squares are on a chessboard?|64|49|81|100|Eight rows of eight.
 everyday|3|What is the only even prime number?|2|4|6|0|Every other even number can be divided by two.
+geography|1|What is the capital of France?|Paris|Lyon|Rome|Brussels|
+geography|1|Which is the largest continent?|Asia|Africa|Europe|North America|
+geography|1|Which country looks like a boot on the map?|Italy|Greece|Portugal|Norway|
+geography|1|In which country would you find the Great Wall?|China|Japan|India|Mongolia|
+geography|2|What is the capital of Canada?|Ottawa|Toronto|Vancouver|Montreal|
+geography|2|What is the capital of Turkey?|Ankara|Istanbul|Izmir|Antalya|Istanbul is larger, but not the capital.
+geography|2|What is the capital of Brazil?|Brasília|Rio de Janeiro|São Paulo|Salvador|The city was planned from scratch to be the capital.
+geography|2|In which country is Machu Picchu?|Peru|Mexico|Chile|Bolivia|
+geography|2|In which country is the ancient city of Petra?|Jordan|Iraq|Lebanon|Egypt|Its buildings are carved into the rock.
+geography|2|Which mountain range contains Mount Everest?|Himalayas|Alps|Andes|Caucasus|
+geography|2|Which is the largest country by area?|Russia|Canada|China|United States|
+geography|2|Which city is home to the Naqsh-e Jahan Square?|Isfahan|Tehran|Shiraz|Tabriz|
+geography|3|What is the capital of New Zealand?|Wellington|Auckland|Christchurch|Sydney|
+geography|3|What is the capital of Morocco?|Rabat|Casablanca|Marrakesh|Fez|
+geography|3|Which country has the most islands?|Sweden|Indonesia|Philippines|Japan|It has over 200,000, most of them uninhabited.
+geography|3|Which strait links the Persian Gulf to the Gulf of Oman?|Strait of Hormuz|Bosphorus|Strait of Malacca|Bab el-Mandeb|
+history|1|Which country did the samurai come from?|Japan|China|Korea|Vietnam|
+history|1|Which brothers made the first powered aeroplane flight?|Wright|Lumière|Grimm|Montgolfier|
+history|1|In which civilisation did gladiators fight?|Ancient Rome|Ancient Egypt|Ancient China|Maya|
+history|2|In which year did the Second World War end?|1945|1939|1918|1950|
+history|2|In which year did the First World War begin?|1914|1918|1939|1905|
+history|2|In which year did the Titanic sink?|1912|1902|1922|1932|
+history|2|In which year did Columbus first reach the Americas?|1492|1592|1392|1453|
+history|2|Who is linked with movable-type printing in Europe?|Gutenberg|Galileo|Edison|Nobel|
+history|2|Who discovered penicillin?|Alexander Fleming|Louis Pasteur|Marie Curie|Charles Darwin|
+history|2|The Silk Road linked China with which part of the world?|The West|Antarctica|Australia|South America|
+history|3|The fall of which city ended the Eastern Roman Empire?|Constantinople|Rome|Athens|Alexandria|It happened in 1453.
+history|3|What is the Cyrus Cylinder made of?|Clay|Gold|Leather|Marble|
+history|3|Which city was the capital of the Sasanian Empire?|Ctesiphon|Persepolis|Ecbatana|Babylon|
+history|3|In which two sciences did Marie Curie win Nobel Prizes?|Physics and chemistry|Medicine and physics|Chemistry and medicine|Biology and chemistry|
+science|1|Which planet is the largest in the Solar System?|Jupiter|Saturn|Earth|Neptune|
+science|1|Which planet is closest to the Sun?|Mercury|Venus|Earth|Mars|
+science|1|Which planet is famous for its bright rings?|Saturn|Mars|Venus|Mercury|
+science|1|Which organ pumps blood around the body?|Heart|Liver|Lung|Kidney|
+science|1|At how many degrees Celsius does water boil at sea level?|100|50|80|200|
+science|1|What happens to ice in water?|It floats|It sinks|It turns to steam|It gets heavier|
+science|2|What is the largest organ of the human body?|Skin|Liver|Brain|Lungs|
+science|2|How many bones does an adult usually have?|206|106|306|150|Babies have more; some fuse later.
+science|2|Table salt is made of which two elements?|Sodium and chlorine|Carbon and oxygen|Iron and sulphur|Hydrogen and nitrogen|
+science|2|About how many minutes does sunlight take to reach Earth?|8|1|30|60|
+science|2|Which vitamin does skin make in sunlight?|D|C|A|B12|
+science|2|Where is the smallest bone in the body?|Ear|Hand|Nose|Foot|It is called the stirrup.
+science|2|Sound cannot travel through which of these?|A vacuum|Water|Iron|Air|
+science|2|What is the chemical symbol for iron?|Fe|Ir|I|Ag|
+science|3|What is the lightest element?|Hydrogen|Helium|Lithium|Oxygen|
+science|3|What is the unit of electrical resistance?|Ohm|Volt|Ampere|Watt|
+science|3|Which planet spins almost on its side?|Uranus|Mars|Saturn|Mercury|
+science|3|Who was the first woman to win the Fields Medal?|Maryam Mirzakhani|Emmy Noether|Ada Lovelace|Marie Curie|In 2014, for her work on geometry.
+nature|1|Which animal is the tallest?|Giraffe|Elephant|Camel|Horse|
+nature|1|How many legs does an insect have?|6|4|8|10|
+nature|1|What do bees collect from flowers?|Nectar|Leaves|Seeds|Sand|
+nature|1|Which of these birds cannot fly?|Penguin|Sparrow|Eagle|Stork|
+nature|1|What is a baby frog called?|Tadpole|Cub|Calf|Chick|
+nature|2|What is the largest bird?|Ostrich|Golden eagle|Emperor penguin|Vulture|
+nature|2|Where do polar bears live?|The Arctic|The Antarctic|Australia|The Amazon|They never meet penguins in the wild.
+nature|2|Which group do whales belong to?|Mammals|Fish|Reptiles|Amphibians|
+nature|2|What do koalas mainly eat?|Eucalyptus leaves|Bamboo|Fish|Bananas|
+nature|2|Which animal can change the colour of its skin?|Chameleon|Tortoise|Rabbit|Hedgehog|
+nature|2|Where does the Asiatic cheetah survive in the wild?|Iran|India|Turkey|China|
+nature|3|Which mammal lays eggs?|Platypus|Kangaroo|Bat|Koala|
+nature|3|Which bird is the fastest in a dive?|Peregrine falcon|Golden eagle|Owl|Swan|Over 300 kilometres per hour.
+nature|3|What colour is an octopus’s blood?|Blue|Green|Red|Yellow|It carries oxygen with copper instead of iron.
+arts|1|What colours are piano keys?|Black and white|Red and green|Yellow and blue|All white|
+arts|1|Which colours mix to make orange?|Red and yellow|Blue and red|Green and blue|Black and white|
+arts|1|Who wrote The Little Prince?|Antoine de Saint-Exupéry|Jules Verne|Victor Hugo|Charles Perrault|
+arts|2|Who wrote Les Misérables?|Victor Hugo|Alexandre Dumas|Émile Zola|Jules Verne|
+arts|2|Who created Sherlock Holmes?|Arthur Conan Doyle|Agatha Christie|Edgar Allan Poe|Charles Dickens|
+arts|2|Who painted Guernica?|Pablo Picasso|Salvador Dalí|Vincent van Gogh|Claude Monet|
+arts|2|Whose Fifth Symphony opens with a famous four-note motif?|Beethoven|Mozart|Bach|Chopin|
+arts|2|Who wrote Pride and Prejudice?|Jane Austen|Charlotte Brontë|Mary Shelley|George Eliot|
+arts|2|Who wrote the Rubaiyat and was also an astronomer?|Omar Khayyam|Hafez|Saadi|Rumi|
+arts|3|Who wrote One Hundred Years of Solitude?|Gabriel García Márquez|Paulo Coelho|Jorge Luis Borges|Pablo Neruda|
+arts|3|Who wrote Crime and Punishment?|Fyodor Dostoevsky|Leo Tolstoy|Anton Chekhov|Nikolai Gogol|
+arts|3|Who directed the film Taste of Cherry?|Abbas Kiarostami|Asghar Farhadi|Majid Majidi|Jafar Panahi|It won the Palme d’Or.
+sports|1|How many minutes is one half of a football match?|45|30|60|90|
+sports|1|Which piece do you checkmate in chess?|King|Queen|Rook|Knight|
+sports|1|What does a red card mean in football?|Sent off|Goal|Substitution|Full time|
+sports|2|How many players does a basketball team have on court?|5|6|7|11|
+sports|2|Which chess piece moves in an L shape?|Knight|Bishop|Rook|Queen|
+sports|2|Which sport is part of a triathlon, with swimming and cycling?|Running|Rowing|Shooting|High jump|
+sports|2|Which city hosted the 2012 Summer Olympics?|London|Paris|Athens|Beijing|
+sports|2|Which team won the 2022 FIFA World Cup?|Argentina|France|Croatia|Brazil|
+sports|3|In tennis, what is a score of zero called?|Love|Nil|Duck|Blank|
+sports|3|Which city hosted the first modern Olympics in 1896?|Athens|Paris|London|Rome|
+sports|3|How many points is the black ball worth in snooker?|7|5|6|10|
+technology|1|Who is credited with patenting the telephone?|Alexander Graham Bell|Thomas Edison|Nikola Tesla|James Watt|
+technology|1|Which device puts a document on paper?|Printer|Scanner|Mouse|Speaker|
+technology|2|Which two digits do computers use at the lowest level?|0 and 1|1 and 2|5 and 10|0 and 9|
+technology|2|Who was the first person in space?|Yuri Gagarin|Neil Armstrong|Buzz Aldrin|Valentina Tereshkova|
+technology|2|Which part is called the “brain” of a computer?|Processor|Screen|Power supply|Fan|
+technology|2|What makes a good password?|Long and unique|Your birthday|The same everywhere|Short and simple|
+technology|2|What was Bluetooth named after?|A Danish king|A fish|A city|A star|Harald Bluetooth.
+technology|3|What was the first artificial satellite called?|Sputnik 1|Apollo 11|Hubble|Voyager 1|
+technology|3|Whose name is behind the Linux kernel?|Linus Torvalds|Bill Gates|Steve Jobs|Dennis Ritchie|
+everyday|1|How many sides does a triangle have?|3|4|5|6|
+everyday|1|How many metres are in a kilometre?|1000|100|10000|500|
+everyday|1|What is the main ingredient of yoghurt?|Milk|Flour|Eggs|Rice|
+everyday|2|How many items are in a dozen?|12|10|6|24|
+everyday|2|Which country does sushi come from?|Japan|China|Thailand|Vietnam|
+everyday|2|What is the currency of Japan?|Yen|Yuan|Won|Rupee|
+everyday|2|Which nut thickens the Persian stew fesenjan?|Walnut|Almond|Pistachio|Cashew|
+everyday|3|What do the angles of a triangle add up to, in degrees?|180|90|360|270|
+everyday|3|What do opposite sides of a die add up to?|7|6|8|12|
+everyday|3|How many points does a backgammon board have?|24|12|32|64|
 `;

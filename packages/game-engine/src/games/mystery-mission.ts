@@ -5,7 +5,7 @@ import { defineGame, type BaseState, type GameContext } from '../core/types.ts';
 import { buildMission, THEMES, type Puzzle } from './mission-data.ts';
 
 const fields = {
-  mission: choice(['random', 'lantern', 'recipe', 'lighthouse'], 'random'),
+  mission: choice(['random', 'lantern', 'recipe', 'lighthouse', 'carpet', 'comet', 'caravan', 'theatre'], 'random'),
   minutes: int(5, 30, 12),
   penaltySeconds: int(0, 90, 30, 10),
   hints: int(0, 5, 2),

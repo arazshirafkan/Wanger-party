@@ -22,12 +22,13 @@ const split = (s: string) => s.split(';').map((x) => x.trim());
 function parse(kind: ContentKind, line: string): Omit<ContentItem, 'id' | 'kind' | 'locale'> {
   const f = line.split('|').map((x) => x.trim());
   const base = { category: 'general', difficulty: 1, answers: [] as string[], options: [] as string[], explanation: '' };
-  const fields = (count: number) => {
-    if (f.length !== count || f.some((x) => !x)) throw new Error(`malformed ${kind} line: ${line}`);
+  /** Only the explanation of a trivia question may be empty. */
+  const fields = (count: number, optional = count) => {
+    if (f.length !== count || f.slice(0, optional).some((x) => !x)) throw new Error(`malformed ${kind} line: ${line}`);
   };
   switch (kind) {
     case 'trivia':
-      fields(8);
+      fields(8, 7);
       return { category: f[0]!, difficulty: Number(f[1]), text: f[2]!, answers: [f[3]!], options: f.slice(3, 7), explanation: f[7]! };
     case 'act':
       fields(3);
