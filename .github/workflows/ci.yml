@@ -1,0 +1,96 @@
+name: CI
+on:
+  push:
+  pull_request:
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  TEST_DATABASE_URL: postgres://wanger:wanger@localhost:5432/postgres
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+      - run: pnpm build
+      - name: Known vulnerabilities in dependencies
+        run: pnpm audit --audit-level moderate
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services: &services
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: wanger, POSTGRES_PASSWORD: wanger, POSTGRES_DB: wanger }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U wanger" --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Migrations are consistent and match the schema
+        run: |
+          pnpm db:check
+          pnpm db:generate
+          test -z "$(git status --porcelain database/migrations)"
+      - name: Migrations and seed apply to an empty database, twice
+        env: { DATABASE_URL: 'postgres://wanger:wanger@localhost:5432/wanger' }
+        run: |
+          pnpm db:migrate && pnpm db:seed
+          pnpm db:migrate && pnpm db:seed
+      - run: pnpm test:integration
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { shard: [1, 2, 3] }
+    services: *services
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e --shard ${{ matrix.shard }}/3
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-${{ matrix.shard }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { POSTGRES_PASSWORD: ci-only, COOKIE_SECRET: ci-only-ci-only-ci-only-ci-only-ci-only }
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait --wait-timeout 120
+      - run: curl --fail --silent --show-error http://localhost:8080/readyz
+      - if: failure()
+        run: docker compose logs
