@@ -493,6 +493,134 @@ export const GAME_CATALOG: GameSeed[] = [
       },
     },
   },
+  {
+    id: 'code-breaking',
+    categoryId: 'logic-puzzles',
+    subcategoryId: 'codes',
+    featured: true,
+    text: {
+      en: {
+        name: 'Code Breaker',
+        tagline: 'One lock. Everybody is listening for the click.',
+        rules: [
+          'Everyone tries to crack the same secret code at the same time.',
+          'Tap a full row of digits and try the lock.',
+          'A filled dot means a right digit in the right place. A ring means a right digit in the wrong place.',
+          'The dots do not say which digit they belong to.',
+          'You see how close the others are, but not what they tried.',
+        ],
+        scoring: 'Cracking the code earns 20 points, plus 10 for every guess you did not need.',
+      },
+      fa: {
+        name: 'رمزشکنی',
+        tagline: 'یک قفل، و همه منتظر صدای تق.',
+        rules: [
+          'همه هم‌زمان دنبال یک رمز مخفی‌اند.',
+          'یک ردیف کامل رقم بزن و قفل را امتحان کن.',
+          'دایرهٔ پر یعنی رقم درست در جای درست. حلقه یعنی رقم درست در جای اشتباه.',
+          'دایره‌ها نمی‌گویند مال کدام رقم‌اند.',
+          'می‌بینی بقیه چقدر نزدیک‌اند، ولی نه اینکه چه زده‌اند.',
+        ],
+        scoring: 'باز کردن قفل ۲۰ امتیاز دارد، به‌علاوهٔ ۱۰ امتیاز برای هر حدسی که لازم نشد.',
+      },
+    },
+  },
+  {
+    id: 'dots-and-boxes',
+    categoryId: 'strategy-board',
+    subcategoryId: 'territory',
+    featured: true,
+    text: {
+      en: {
+        name: 'Dots and Boxes',
+        tagline: 'One line too many and the whole row is theirs.',
+        rules: [
+          'Take turns drawing a line between two neighbouring dots.',
+          'Whoever draws the fourth side of a box owns it.',
+          'Closing a box gives you another turn, straight away.',
+          'If you run out of time, a line is drawn for you at random.',
+          'The game ends when the board is full.',
+        ],
+        scoring: 'One point for every box you own.',
+      },
+      fa: {
+        name: 'نقطه‌خط',
+        tagline: 'یک خط اشتباه و کل ردیف مال حریف است.',
+        rules: [
+          'به نوبت بین دو نقطهٔ کنار هم خط بکشید.',
+          'هر کس ضلع چهارم یک خانه را بکشد، صاحب آن می‌شود.',
+          'بستن خانه همان لحظه یک نوبت دیگر می‌دهد.',
+          'اگر وقتت تمام شود، یک خط تصادفی به جای تو کشیده می‌شود.',
+          'بازی با پر شدن صفحه تمام می‌شود.',
+        ],
+        scoring: 'هر خانه یک امتیاز دارد.',
+      },
+    },
+  },
+  {
+    id: 'haft-khabis',
+    categoryId: 'card-games',
+    subcategoryId: 'shedding',
+    featured: true,
+    text: {
+      en: {
+        name: 'Haft Khabis',
+        tagline: 'The Iranian card classic: get rid of your hand before the wicked seven finds you.',
+        rules: [
+          'On your turn, play a card that matches the suit or the number on the table. If you cannot, take one.',
+          'Seven: the next player takes two cards, or answers with another seven and passes on a bigger bill.',
+          'Eight: you play again. Ace: the next player misses a turn. Ten: play changes direction.',
+          'Two: give one of your cards to somebody. Jack: fits on anything and chooses the next suit.',
+          'The first player with no cards wins the round. Every family plays it a little differently, so sevens and twos have switches.',
+        ],
+        scoring: 'The winner of a round gets one point for every card the others still hold.',
+      },
+      fa: {
+        name: 'هفت خبیث',
+        tagline: 'پیش از آنکه هفت سراغت بیاید، دستت را خالی کن.',
+        rules: [
+          'نوبتت که شد، کارتی بازی کن که خال یا عددش با کارت رو یکی باشد. اگر نداری، یک کارت بردار.',
+          'هفت: نفر بعدی دو کارت جریمه می‌شود، مگر با هفت جواب بدهد و جریمهٔ سنگین‌تر را به بعدی بفرستد.',
+          'هشت: دوباره بازی می‌کنی. آس: نفر بعدی یک نوبت می‌سوزد. ده: جهت بازی عوض می‌شود.',
+          'دو: یکی از کارت‌هایت را به هر کس خواستی بده. سرباز: روی همه‌چیز می‌نشیند و خال بعدی را تعیین می‌کند.',
+          'اولین کسی که کارتش تمام شود دست را می‌برد. هر خانواده کمی جور دیگر بازی می‌کند، پس قانون هفت و دو را می‌شود خاموش کرد.',
+        ],
+        scoring: 'برندهٔ هر دست به ازای هر کارتی که در دست بقیه مانده یک امتیاز می‌گیرد.',
+      },
+    },
+  },
+  {
+    id: 'chain-story',
+    categoryId: 'creative-storytelling',
+    subcategoryId: 'chain',
+    featured: true,
+    text: {
+      en: {
+        name: 'Chain Story',
+        tagline: 'You only saw the last line. So did everybody else.',
+        rules: [
+          'Everyone gets a story with a first line and adds one more.',
+          'Then all stories move to the next player.',
+          'Before writing you see only the last line, unless the host shows the whole story.',
+          'When the sheets are full, read each story together.',
+          'Everyone votes for the best line, without knowing who wrote it.',
+        ],
+        scoring: '10 points for every vote one of your lines gets.',
+      },
+      fa: {
+        name: 'داستان زنجیره‌ای',
+        tagline: 'فقط خط آخر را دیده‌ای. بقیه هم همین‌طور.',
+        rules: [
+          'به هر کس داستانی با یک خط اول می‌رسد و یک خط به آن اضافه می‌کند.',
+          'بعد همهٔ داستان‌ها به نفر بعدی می‌رسند.',
+          'پیش از نوشتن فقط خط آخر را می‌بینی، مگر اینکه میزبان همهٔ داستان را نشان بدهد.',
+          'برگه‌ها که پر شد، داستان‌ها را یکی‌یکی با هم بخوانید.',
+          'هر کس به بهترین خط رأی می‌دهد، بی‌آنکه بداند چه کسی نوشته.',
+        ],
+        scoring: 'هر رأی به خط تو ۱۰ امتیاز دارد.',
+      },
+    },
+  },
 ];
 
 /**
@@ -582,7 +710,6 @@ export const ROADMAP: Record<CategoryId, string[]> = {
     'mathematical-puzzles',
     'pattern-recognition',
     'mystery-case',
-    'code-breaking',
     'visual-puzzles',
     'escape-room-challenges',
     'deduction-puzzles',
@@ -598,18 +725,8 @@ export const ROADMAP: Record<CategoryId, string[]> = {
     'territory-control',
     'resource-management',
   ],
-  'card-games': [
-    'colour-shedding',
-    'crazy-eights',
-    'go-fish',
-    'rummy',
-    'hearts',
-    'hokm',
-    'haft-khabeesht',
-    'collection-cards',
-  ],
+  'card-games': ['colour-shedding', 'crazy-eights', 'go-fish', 'rummy', 'hearts', 'hokm', 'collection-cards'],
   'creative-storytelling': [
-    'chain-story',
     'three-word-story',
     'continue-the-story',
     'random-story-builder',

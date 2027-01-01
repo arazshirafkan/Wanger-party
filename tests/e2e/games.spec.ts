@@ -227,6 +227,48 @@ const plans: Record<string, { players: number; config: Record<string, unknown>; 
       return press(main(page).locator('button[aria-pressed=false]:enabled'));
     },
   },
+  'code-breaking': {
+    players: 2,
+    config: { rounds: 1, digits: '3', symbols: 5, attempts: 5 },
+    turn: async (page) => {
+      // Any three different digits will do. The marks are checked in the engine tests.
+      const tryIt = button(page, 'Try the lock');
+      if (!(await tryIt.isVisible())) return tap(page, 'Next');
+      if (await tryIt.isEnabled()) return press(tryIt);
+      return press(main(page).locator('button[aria-label^="Digit"]:enabled'));
+    },
+  },
+  'dots-and-boxes': {
+    players: 2,
+    config: { grid: '3' },
+    turn: async (page) => press(main(page).locator('button[data-line]:enabled')),
+  },
+  'haft-khabis': {
+    players: 3,
+    config: { handSize: 5 },
+    turn: async (page) => {
+      const dialog = page.getByRole('dialog');
+      if (await dialog.isVisible()) {
+        if (await press(dialog.getByRole('button', { name: 'hearts', exact: true }))) return true;
+        await press(dialog.locator('button[aria-pressed]'));
+        return press(dialog.getByRole('button', { name: /Ada|Bo|Cyrus/ }));
+      }
+      return (
+        (await press(main(page).locator('button[data-card]:enabled'))) ||
+        (await tap(page, /^(Take|Keep)/)) ||
+        tap(page, 'Next')
+      );
+    },
+  },
+  'chain-story': {
+    players: 2,
+    config: { lines: 3 },
+    turn: async (page) => {
+      const box = page.getByLabel('What happens next?');
+      if (await box.isVisible()) return (await write(box, 'Then it began to rain.')) && tap(page, 'Pass it on');
+      return (await press(main(page).locator('ol button:enabled'))) || tap(page, 'Next');
+    },
+  },
 };
 
 test('covers every published game', () => {

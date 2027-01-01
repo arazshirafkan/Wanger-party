@@ -21,13 +21,20 @@ export const GAME_UI: Record<string, Ui> = {
   'truth-or-lie': ui(() => import('./truth-or-lie.tsx')),
   'five-second-challenge': ui(() => import('./five-second.tsx')),
   'mystery-mission': ui(() => import('./mystery-mission.tsx')),
+  'code-breaking': ui(() => import('./code-breaking.tsx')),
+  'dots-and-boxes': ui(() => import('./dots-and-boxes.tsx')),
+  'haft-khabis': ui(() => import('./haft-khabis.tsx')),
+  'chain-story': ui(() => import('./chain-story.tsx')),
 };
 /** Nothing on screen is private, so a shared device needs no curtain between players. */
-export const OPEN_GAMES = new Set(['memory-cards', 'word-chain', 'five-second-challenge']);
+export const OPEN_GAMES = new Set(['memory-cards', 'dots-and-boxes', 'word-chain', 'five-second-challenge']);
 /** Phases where the whole group looks at one screen together. */
 export const OPEN_PHASES: Record<string, string[]> = {
   mafia: ['day', 'verdict'],
   'name-place-animal-thing': ['review', 'summary'],
+  'code-breaking': ['reveal'],
+  'haft-khabis': ['round-end'],
+  'chain-story': ['credits'],
   // The drawer keeps the pen while others call out guesses and type them under their own name.
   'sketch-guess': ['drawing', 'reveal'],
 };

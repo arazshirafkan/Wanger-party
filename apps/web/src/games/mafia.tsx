@@ -71,7 +71,7 @@ export default function Mafia(p: GameProps<View>) {
   const target = picked?.step === game.step ? picked.id : null;
   const evil = v.role === 'mafia' || v.role === 'godfather';
   const nightly = evil || v.role === 'doctor' || v.role === 'detective' || (v.role === 'sniper' && !v.spent);
-  const act = t(`mafia.act.${evil ? 'mafia' : v.role}`);
+  const act = nightly ? t(`mafia.act.${evil ? 'mafia' : v.role}`) : '';
   // One night can take more than one player.
   const lastNight = v.log.filter((l) => l.day === game.round && ['killed', 'saved', 'quiet'].includes(l.kind));
   const logLine = (l: View['log'][number]) =>

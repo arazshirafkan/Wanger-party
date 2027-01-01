@@ -42,7 +42,8 @@ describe('translations', () => {
   it('have no empty text, and no Latin-only Persian text by accident', () => {
     for (const [, v] of [...files.en, ...files.fa]) expect(v.trim()).not.toBe('');
     const latin = [...files.fa].filter(([, v]) => !/[\u0600-\u06ff]/.test(v)).map(([k]) => k);
-    expect(latin.sort()).toEqual(['room.codePlaceholder']);
+    // The second one is only placeholders: "{{rank}} {{suit}}".
+    expect(latin.sort()).toEqual(['cards.name', 'room.codePlaceholder']);
   });
   it('exist for every key written in the code', () => {
     const used = [...code.matchAll(/\bt\(\s*'([\w.-]+)'/g)].map((m) => m[1]!);

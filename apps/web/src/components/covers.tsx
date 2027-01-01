@@ -313,6 +313,98 @@ const ART: Record<string, [string, ReactNode]> = {
       <path d="M104 166q20-28 44-16 20-12 42 2 24-6 38 14z" fill={N} />
     </>,
   ],
+  'code-breaking': [
+    T,
+    <>
+      <path d="M0 140h320v60H0z" fill="#2b8f82" />
+      <path d="M118 84V58a42 42 0 0 1 84 0v26" fill="none" stroke={N} strokeWidth="17" />
+      <rect x="62" y="80" width="196" height="98" rx="24" fill={N} />
+      {[
+        [96, M, '3'],
+        [139, W, '۱'],
+        [182, P, '6'],
+      ].map(([x, c, g]) => tile(Number(x), 120, String(c), String(g), 0, 36))}
+      <rect
+        x="207"
+        y="102"
+        width="36"
+        height="36"
+        rx="10"
+        fill="none"
+        stroke={W}
+        strokeWidth="4"
+        strokeDasharray="7 6"
+      />
+      <g strokeWidth="4" stroke={W}>
+        <circle cx="130" cy="158" r="6" fill={W} />
+        <circle cx="150" cy="158" r="6" fill={W} />
+        <circle cx="170" cy="158" r="6" fill="none" />
+        <circle cx="190" cy="158" r="2" fill={W} stroke="none" />
+      </g>
+    </>,
+  ],
+  'dots-and-boxes': [
+    M,
+    <>
+      <path d="M88 28h48v48H88zM136 76h48v48h-48z" fill={P} />
+      <path d="M184 28h48v48h-48zM88 124h48v48H88z" fill={S} />
+      <path
+        d="M88 28h48v48H88zM136 76h48v48h-48zM184 28h48v48h-48zM88 124h48v48H88zM184 172h48M232 76v48"
+        fill="none"
+        stroke={N}
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      {[88, 136, 184, 232].flatMap((x) =>
+        [28, 76, 124, 172].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="9" fill={N} />),
+      )}
+      <path d="m268 92-26 44 30-8 14 26z" fill={W} stroke={N} strokeWidth="6" strokeLinejoin="round" />
+    </>,
+  ],
+  'haft-khabis': [
+    P,
+    <>
+      <circle cx="160" cy="210" r="130" fill="#c64a2b" />
+      {playing(84, 118, -22, W, <path d="M0-26 20 0 0 26-20 0z" fill={P} />)}
+      {playing(
+        238,
+        118,
+        22,
+        W,
+        <path d="M0 24C-24 4-26-6-22-16-16-28-4-24 0-14 4-24 16-28 22-16 26-6 24 4 0 24z" fill={P} />,
+      )}
+      {playing(
+        160,
+        98,
+        0,
+        M,
+        <>
+          <text y="26" textAnchor="middle" fontSize="82" fontFamily="Lalezar, sans-serif" fill={N}>
+            7
+          </text>
+          <path d="M-30-50-44-80l26 18zM30-50l14-30-26 18z" fill={N} />
+        </>,
+      )}
+    </>,
+  ],
+  'chain-story': [
+    U,
+    <>
+      <path d="M0 200v-38q80-34 160 0 80-34 160 0v38z" fill="#9a6fd0" />
+      <path d="M160 66q-46-32-112-16v106q66-16 112 16z" fill={W} />
+      <path d="M160 66q46-32 112-16v106q-66-16-112 16z" fill="#f2ecfb" />
+      <path d="M160 66v106" stroke={N} strokeWidth="6" strokeLinecap="round" />
+      <g fill="none" strokeWidth="7" strokeLinecap="round">
+        <path d="M68 76q36-6 70 8" stroke={P} />
+        <path d="M68 100q36-6 70 8" stroke={T} />
+        <path d="M68 124q30-5 44 1" stroke={S} />
+        <path d="M252 76q-36-6-70 8" stroke={M} />
+        <path d="M252 100q-20-4-40 0" stroke={R} />
+      </g>
+      <path d="M198 132q20-62 78-104-8 62-58 92z" fill={L} />
+      <path d="m196 140 54-76" stroke={N} strokeWidth="5" strokeLinecap="round" />
+    </>,
+  ],
 };
 
 /** Illustrations are drawn from scratch for this project. */

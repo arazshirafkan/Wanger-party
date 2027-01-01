@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./letters": "./src/letters.ts",
-    "./screen": "./src/core/screen.ts"
+    "./screen": "./src/core/screen.ts",
+    "./cards": "./src/games/cards.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."

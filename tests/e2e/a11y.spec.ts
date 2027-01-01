@@ -42,6 +42,7 @@ const MEMBER = [
   '/achievements',
   '/profile',
   '/settings',
+  '/packs',
 ];
 
 for (const [label, options] of [
@@ -74,6 +75,10 @@ test('no automatic accessibility findings in rooms, games and results', async ({
   const { pages, code } = await table(device, 'rock-paper-scissors', ['Ada', 'Bo'], {});
   const host = pages[0]!;
   await scan(host, 'lobby');
+  const tv = await device();
+  await tv.goto(`/tv/${code}`);
+  await expect(tv.getByTestId('room-code')).toBeVisible();
+  await scan(tv, 'television');
   for (const gameId of [
     'rock-paper-scissors',
     'general-knowledge',
@@ -83,12 +88,17 @@ test('no automatic accessibility findings in rooms, games and results', async ({
     'name-place-animal-thing',
     'would-you-rather',
     'word-chain',
+    'code-breaking',
+    'dots-and-boxes',
+    'haft-khabis',
+    'chain-story',
   ]) {
     await command(host, code, { type: 'select-game', gameId });
     await command(pages[1]!, code, { type: 'ready', ready: true });
     await start(pages);
     await expect(host.locator('#main').getByRole('heading').nth(0)).toBeVisible();
     await scan(host, gameId);
+    await scan(tv, `${gameId} on a television`);
     await command(host, code, { type: 'end' });
     await expect(host.getByTestId('result-title')).toBeVisible();
     if (gameId === 'rock-paper-scissors') await scan(host, 'results');

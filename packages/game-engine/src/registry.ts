@@ -1,8 +1,12 @@
 import type { AnyGame } from './core/types.ts';
+import { chainStory } from './games/chain-story.ts';
 import { charades } from './games/charades.ts';
+import { codeBreaking } from './games/code-breaking.ts';
+import { dotsAndBoxes } from './games/dots-and-boxes.ts';
 import { fiveSecond } from './games/five-second.ts';
 import { generalKnowledge } from './games/general-knowledge.ts';
 import { guessTheSong } from './games/guess-the-song.ts';
+import { haftKhabis } from './games/haft-khabis.ts';
 import { mafia } from './games/mafia.ts';
 import { memoryCards } from './games/memory-cards.ts';
 import { mysteryMission } from './games/mystery-mission.ts';
@@ -32,6 +36,10 @@ export const GAMES: readonly AnyGame[] = [
   truthOrLie,
   fiveSecond,
   mysteryMission,
+  codeBreaking,
+  dotsAndBoxes,
+  haftKhabis,
+  chainStory,
 ];
 const byId = new Map(GAMES.map((g) => [g.id, g]));
 export const getGame = (id: string): AnyGame | undefined => byId.get(id);

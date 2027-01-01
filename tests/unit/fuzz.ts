@@ -142,6 +142,29 @@ const moves: Record<string, (t: Table, me: string, r: Rng) => Act[]> = {
       { type: 'hint' },
     ];
   },
+  'code-breaking': (t, _m, r) => [
+    { type: 'guess', code: t.state.secret },
+    ...Array.from({ length: 6 }, () => ({ type: 'guess', code: r.sample([1, 2, 3, 4, 5, 6], 4).join('') })),
+    { type: 'next' },
+  ],
+  'dots-and-boxes': (t, _m, r) => [{ type: 'line', line: r.int(t.state.lines.length) }],
+  'haft-khabis': (t, me, r) => {
+    const hand: number[] = t.state.hands[me] ?? [];
+    const play = () => ({
+      type: 'play',
+      card: hand.length ? r.pick(hand) : 0,
+      suit: r.int(4),
+      target: r.pick(t.ids),
+      gift: hand.length ? r.pick(hand) : 0,
+    });
+    return [play(), play(), play(), play(), play(), { type: 'draw' }, { type: 'pass' }, { type: 'next' }];
+  },
+  'chain-story': (_t, me, r) => [
+    { type: 'save', text: `half a thought by ${me}` },
+    { type: 'write', text: `Then ${me} went home.` },
+    { type: 'vote', line: 1 + r.int(5) },
+    { type: 'next' },
+  ],
 };
 const variants: Record<string, Act[]> = {
   'name-place-animal-thing': [{}, { letterMode: 'manual', judging: 'host' }, { judging: 'auto' }],
@@ -156,6 +179,10 @@ const variants: Record<string, Act[]> = {
   'guess-the-song': [{}, { source: 'dj' }, { answerMode: 'typed' }],
   'sketch-guess': [{}, { teamPlay: true }],
   'memory-cards': [{}, { mode: 'race', rounds: 3 }],
+  'code-breaking': [{}, { repeats: true, symbols: 9 }],
+  'dots-and-boxes': [{}, { grid: '6' }],
+  'haft-khabis': [{}, { rounds: 3, stackSevens: false, giftTwos: false }],
+  'chain-story': [{}, { peek: 'all', words: false, lines: 3 }],
   'five-second-challenge': [{}, { answerMode: 'typed', judging: 'host' }],
 };
 
