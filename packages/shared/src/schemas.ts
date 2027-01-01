@@ -57,7 +57,6 @@ export const preferencesSchema = z
     sound: z.boolean(),
     profileVisibility: z.enum(['private', 'friends']),
     allowFriendRequests: z.boolean(),
-    familyMode: z.boolean(),
   })
   .partial();
 

@@ -109,7 +109,9 @@ export async function buildApp(env: Env, db: Db, overrides: { mailer?: Mailer } 
   }
   app.setNotFoundHandler((req, reply) => {
     const isPage =
-      req.method === 'GET' && !req.url.startsWith('/api/') && !/\.[a-z0-9]+$/i.test(req.url.split('?')[0]!);
+      (req.method === 'GET' || req.method === 'HEAD') &&
+      !req.url.startsWith('/api/') &&
+      !/\.[a-z0-9]+$/i.test(req.url.split('?')[0]!);
     if (webDist && isPage) return reply.header('cache-control', 'no-cache').sendFile('index.html');
     return reply.status(404).send({ error: { code: 'NOT_FOUND' } });
   });

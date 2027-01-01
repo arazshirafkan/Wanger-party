@@ -49,7 +49,7 @@ export async function socketRoutes(app: FastifyInstance, services: Services): Pr
       let ready: ((raw: string) => void) | null = null;
       socket.on('message', (data, isBinary) => {
         if (isBinary) return socket.close(1003);
-         
+
         const raw = data.toString();
         if (ready) ready(raw);
         else if (early.length < 10) early.push(raw);

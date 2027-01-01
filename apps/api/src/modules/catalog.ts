@@ -18,6 +18,7 @@ export function catalogRoutes(app: FastifyInstance, { db, content, env, mailer }
     publicRooms: content.flag('public-rooms'),
     tournaments: content.flag('tournaments'),
     partyNight: content.flag('party-night'),
+    contactEmail: env.CONTACT_EMAIL ?? null,
   }));
 
   app.get('/api/catalog', async (req, reply) => {

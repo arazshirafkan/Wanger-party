@@ -1,14 +1,10 @@
 import { z } from 'zod';
-import { firstLetter, letterCount, normalizeAnswer, text, type Locale } from '@wanger/shared';
+import { firstLetter, letterCount, normalizeAnswer, text } from '@wanger/shared';
 import { bool, choice, int, multi, texts, type ConfigOf } from '../core/config.ts';
 import { addScore, baseState, enter, finish, inPhase, need, nextPlayer, record } from '../core/helpers.ts';
 import { defineGame, type BaseState, type GameContext } from '../core/types.ts';
+import { ROUND_LETTERS } from '../letters.ts';
 
-/** Letters that start enough everyday words to make a fair round. */
-export const ROUND_LETTERS: Record<Locale, string[]> = {
-  en: [...'ABCDEFGHIJKLMNOPRSTW'],
-  fa: [...'ابپتجچحخدرزسشعفقکگلمنوهی'],
-};
 const CATEGORIES = [
   'name',
   'surname',

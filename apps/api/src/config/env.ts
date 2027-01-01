@@ -30,6 +30,8 @@ const schema = z
     TRUST_PROXY: optional,
     SMTP_URL: optional,
     MAIL_FROM: z.string().default('Wanger Party <no-reply@example.com>'),
+    /** Shown on the contact page. */
+    CONTACT_EMAIL: optional.pipe(z.email().optional()),
     GOOGLE_CLIENT_ID: optional,
     GOOGLE_CLIENT_SECRET: optional,
     /** Overridable so tests can run the full OAuth flow against a local stand-in. */

@@ -91,7 +91,6 @@ export const userPreferences = pgTable('user_preferences', {
   sound: boolean().notNull().default(true),
   profileVisibility: text().notNull().default('friends'),
   allowFriendRequests: boolean().notNull().default(true),
-  familyMode: boolean().notNull().default(true),
   updatedAt: updatedAt(),
 });
 export const authenticationAccounts = pgTable(

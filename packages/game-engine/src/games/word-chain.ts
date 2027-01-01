@@ -3,7 +3,7 @@ import { firstLetter, lastLetter, letterCount, normalizeAnswer, text, type Local
 import { choice, int, type ConfigOf } from '../core/config.ts';
 import { addScore, baseState, enter, finish, inPhase, need, nextPlayer, record } from '../core/helpers.ts';
 import { defineGame, type BaseState, type GameContext } from '../core/types.ts';
-import { ROUND_LETTERS } from './name-place.ts';
+import { ROUND_LETTERS } from '../letters.ts';
 
 const fields = {
   dictionary: choice(['strict', 'open'], 'strict'),

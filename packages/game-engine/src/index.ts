@@ -8,4 +8,4 @@ export * from './planning/bracket.ts';
 export * from './planning/party-night.ts';
 export { CARD_FACES } from './games/memory-cards.ts';
 export { MELODIES } from './games/melodies.ts';
-export { ROUND_LETTERS } from './games/name-place.ts';
+export { ROUND_LETTERS } from './letters.ts';
