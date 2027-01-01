@@ -23,6 +23,7 @@ export default ts.config(
     plugins: { 'react-hooks': hooks },
     rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' },
   },
+  { files: ['apps/web/public/*.js'], languageOptions: { globals: globals.browser } },
   {
     // Rules stay independent of transport, storage and presentation.
     files: ['packages/game-engine/src/**/*.ts', 'packages/shared/src/**/*.ts'],
