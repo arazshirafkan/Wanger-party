@@ -1,5 +1,5 @@
 /** Plays every game from the lobby to the results through the real interface, one browser per player. */
-import type { Locator, Page } from '@playwright/test';
+import { errors, type Locator, type Page } from '@playwright/test';
 import { GAMES } from '@wanger/game-engine';
 import { button, expect, result, start, table, test } from './helpers.ts';
 
@@ -9,8 +9,9 @@ const NAMES = ['Ada', 'Bo', 'Cyrus', 'Dina'];
 
 async function press(l: Locator): Promise<boolean> {
   const first = l.first();
-  if (!(await first.isVisible()) || !(await first.isEnabled())) return false;
+  if (!(await first.isVisible())) return false;
   // The round may move on between looking and clicking, exactly as for a person.
+  // A disabled or vanished button is then simply not pressed.
   return first.click({ timeout: 800 }).then(
     () => true,
     () => false,
@@ -236,14 +237,23 @@ for (const [id, plan] of Object.entries(plans))
   test(`plays ${id} to the end`, async ({ device }) => {
     const { pages } = await table(device, id, NAMES.slice(0, plan.players), plan.config);
     await start(pages);
+    // Something that vanishes while a player looks at it is not waited for long, and only costs them
+    // that look. A game that is really stuck still fails through the idle limit below.
+    for (const p of pages) p.context().setDefaultTimeout(2000);
+    const look = (p: Page) =>
+      plan.turn(p, pages).catch((e: unknown) => {
+        if (e instanceof errors.TimeoutError) return false;
+        throw e;
+      });
     let idle = Date.now();
     while (!(await result(pages[0]!).isVisible())) {
       let acted = false;
-      for (const p of pages) acted = (await plan.turn(p, pages)) || acted;
+      for (const p of pages) acted = (await look(p)) || acted;
       if (acted) idle = Date.now();
       else await pages[0]!.waitForTimeout(60);
       expect(Date.now() - idle, 'nobody could do anything').toBeLessThan(40_000);
     }
+    for (const p of pages) p.context().setDefaultTimeout(15_000);
     for (const p of pages) {
       await expect(result(p)).toBeVisible();
       await expect(result(p)).not.toHaveText('Game ended');
