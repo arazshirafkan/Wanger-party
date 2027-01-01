@@ -4,3 +4,7 @@ packages:
   - database
 onlyBuiltDependencies:
   - esbuild
+# Patched versions of indirect dependencies, until their parents ask for them.
+overrides:
+  '@fastify/static>glob': ^15.0.14
+  '@esbuild-kit/core-utils>esbuild': ^0.28.2
