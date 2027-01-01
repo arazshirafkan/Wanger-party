@@ -83,12 +83,12 @@ export default function MemoryCards(p: GameProps<View>) {
       </div>
       <div
         className={cx(
-          'mx-auto grid w-full max-w-3xl gap-2 sm:gap-3',
+          'mx-auto grid w-full gap-2 sm:gap-3',
           v.cards.length <= 16
-            ? 'grid-cols-4'
+            ? 'max-w-lg grid-cols-4'
             : v.cards.length <= 24
-              ? 'grid-cols-4 sm:grid-cols-6'
-              : 'grid-cols-6 sm:grid-cols-9',
+              ? 'max-w-3xl grid-cols-4 sm:grid-cols-6'
+              : 'max-w-4xl grid-cols-6 sm:grid-cols-9',
         )}
       >
         {v.cards.map((c, i) => {
@@ -106,7 +106,7 @@ export default function MemoryCards(p: GameProps<View>) {
                 face: face ? t(`face.${face[0]}`) : '',
               })}
               className={cx(
-                'grid aspect-[3/4] place-items-center rounded-xl border-b-4 transition',
+                'grid aspect-square place-items-center rounded-xl border-b-4 transition',
                 face
                   ? `${TONES[c.face! % TONES.length]} animate-pop border-night/40 text-night`
                   : 'border-night bg-pool-deep text-white enabled:hover:-translate-y-1',

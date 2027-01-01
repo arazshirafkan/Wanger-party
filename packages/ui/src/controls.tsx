@@ -13,9 +13,9 @@ type Variant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'night' | 'paper';
 type Size = 'sm' | 'md' | 'lg';
 const VARIANT: Record<Variant, string> = {
   primary: 'bg-persimmon text-night border-persimmon-deep hover:brightness-105',
-  secondary: 'bg-surface text-ink border-line hover:bg-sunken',
+  secondary: 'bg-surface text-ink border-line inset-ring-2 inset-ring-line hover:bg-sunken',
   quiet: 'bg-transparent text-ink border-transparent hover:bg-sunken',
-  danger: 'bg-surface text-danger border-danger hover:bg-sunken',
+  danger: 'bg-surface text-danger border-danger inset-ring-2 inset-ring-danger hover:bg-sunken',
   // For coloured backgrounds that look the same in both themes.
   night: 'bg-night text-white border-black hover:brightness-125',
   paper: 'bg-white text-night border-black/25 hover:brightness-95',

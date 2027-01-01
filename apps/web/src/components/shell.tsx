@@ -52,20 +52,18 @@ export function useSetPrefs() {
   };
 }
 export function LanguageButton() {
-  const { t, locale } = useT();
+  const { locale } = useT();
   const set = useSetPrefs();
   const other = locale === 'fa' ? 'en' : 'fa';
   return (
     <button
       type="button"
       lang={other}
-      aria-label={t('ui.switchLanguage')}
       onClick={() => set({ locale: other })}
       className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 font-semibold hover:bg-sunken"
     >
-      <Languages className="size-5" aria-hidden />
-      <span className="hidden sm:inline">{other === 'fa' ? 'فارسی' : 'English'}</span>
-      <span className="sm:hidden">{other === 'fa' ? 'فا' : 'EN'}</span>
+      <Languages className="hidden size-5 sm:block" aria-hidden />
+      {other === 'fa' ? 'فارسی' : 'English'}
     </button>
   );
 }
@@ -159,6 +157,8 @@ export function Shell() {
   const { t } = useT();
   const nav = useNav();
   const { pathname } = useLocation();
+  // A room is its own place: no footer, and nothing near the thumb that leaves the game by accident.
+  const inRoom = pathname.startsWith('/room/');
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   // Screen readers announce the new page, and keyboard users start at its top.
@@ -168,7 +168,7 @@ export function Shell() {
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
   return (
-    <div className="flex min-h-dvh flex-col pb-20 md:pb-0">
+    <div className={cx('flex min-h-dvh flex-col', !inRoom && 'pb-20 md:pb-0')}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-ink focus:px-4 focus:py-3 focus:text-bg"
@@ -177,7 +177,7 @@ export function Shell() {
       </a>
       <header className="sticky top-0 z-20 border-b-2 border-line bg-bg">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-3 sm:px-6">
-          <Link to="/" aria-label={t('nav.home')} className="me-auto rounded-xl md:me-5">
+          <Link to="/" aria-label={`Wanger Party, ${t('nav.home')}`} className="me-auto rounded-xl md:me-5">
             <Logo />
           </Link>
           <nav aria-label={t('nav.main')} className="me-auto hidden gap-1 md:flex">
@@ -206,27 +206,29 @@ export function Shell() {
           <Outlet />
         </Suspense>
       </main>
-      <Footer />
-      <nav
-        aria-label={t('nav.main')}
-        className="fixed inset-x-0 bottom-0 z-20 flex border-t-2 border-line bg-bg pb-[env(safe-area-inset-bottom)] md:hidden"
-      >
-        {nav.map(([to, Icon, key]) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              cx(
-                'grid min-h-16 flex-1 place-items-center content-center gap-0.5 text-xs font-semibold',
-                isActive ? 'bg-ink text-bg' : '',
-              )
-            }
-          >
-            <Icon className="size-6" aria-hidden />
-            {t(key)}
-          </NavLink>
-        ))}
-      </nav>
+      {!inRoom && <Footer />}
+      {!inRoom && (
+        <nav
+          aria-label={t('nav.main')}
+          className="fixed inset-x-0 bottom-0 z-20 flex border-t-2 border-line bg-bg pb-[env(safe-area-inset-bottom)] md:hidden"
+        >
+          {nav.map(([to, Icon, key]) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                cx(
+                  'grid min-h-16 flex-1 place-items-center content-center gap-0.5 text-xs font-semibold',
+                  isActive ? 'bg-ink text-bg' : '',
+                )
+              }
+            >
+              <Icon className="size-6" aria-hidden />
+              {t(key)}
+            </NavLink>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }

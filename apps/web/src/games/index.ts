@@ -31,3 +31,7 @@ export const OPEN_PHASES: Record<string, string[]> = {
   // The drawer keeps the pen while others call out guesses and type them under their own name.
   'sketch-guess': ['drawing', 'reveal'],
 };
+/** Ends when one side wins, so a number of rounds would be made up. */
+export const OPEN_ENDED = new Set(['mafia', 'word-chain']);
+/** Each new phase shows something secret again, even to whoever is still holding the device. */
+export const COVER_EACH_PHASE = new Set(['mafia']);

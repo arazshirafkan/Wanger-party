@@ -26,7 +26,6 @@ export default {
     save: 'ذخیره',
     saved: 'ذخیره شد',
     skip: 'رفتن به محتوای اصلی',
-    switchLanguage: 'Show in English',
     useDark: 'رنگ‌های تیره',
     useLight: 'رنگ‌های روشن',
     you: 'شما',

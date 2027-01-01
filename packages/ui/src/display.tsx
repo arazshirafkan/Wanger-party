@@ -107,7 +107,7 @@ export function Timer({
         low ? 'border-persimmon-deep bg-persimmon text-night' : 'border-marigold-deep bg-marigold text-night',
       )}
     >
-      {display}
+      <span className="pt-1 leading-none">{display}</span>
       <span className="sr-only" aria-live="assertive">
         {low && seconds > 0 ? announce : ''}
       </span>

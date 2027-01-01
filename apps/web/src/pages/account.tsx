@@ -367,6 +367,29 @@ function ProfileFor({ me }: { me: Me }) {
   );
 }
 
+/** "Chrome, Android" is enough to recognise a device; the full header is noise. */
+export function deviceName(userAgent: string | null): string | null {
+  const ua = userAgent ?? '';
+  const find = (list: [RegExp, string][]) => list.find(([re]) => re.test(ua))?.[1];
+  const browser = find([
+    [/Edg/, 'Edge'],
+    [/OPR|Opera/, 'Opera'],
+    [/SamsungBrowser/, 'Samsung Internet'],
+    [/Firefox|FxiOS/, 'Firefox'],
+    [/Chrome|CriOS/, 'Chrome'],
+    [/Safari/, 'Safari'],
+  ]);
+  const system = find([
+    [/iPhone/, 'iPhone'],
+    [/iPad/, 'iPad'],
+    [/Android/, 'Android'],
+    [/Windows/, 'Windows'],
+    [/Mac OS/, 'Mac'],
+    [/CrOS/, 'ChromeOS'],
+    [/Linux/, 'Linux'],
+  ]);
+  return [browser, system].filter(Boolean).join(', ') || null;
+}
 export function Settings() {
   const { t } = useT();
   const prefs = usePrefs();
@@ -516,7 +539,7 @@ function Security({ me }: { me: Me }) {
           {sessions.data?.items.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-sunken px-3 py-2">
               <span className="min-w-0 flex-1">
-                <bdi className="block truncate">{s.userAgent ?? t('settings.unknownDevice')}</bdi>
+                <bdi className="block truncate">{deviceName(s.userAgent) ?? t('settings.unknownDevice')}</bdi>
                 <span className="text-sm text-muted">
                   {date(s.lastUsedAt, { dateStyle: 'medium', timeStyle: 'short' })}
                 </span>

@@ -73,186 +73,188 @@ export function Lobby({ room, isHost, commands }: RoomProps) {
     else setDialog('invite');
   };
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <h1 className="sr-only">{room.name || t('room.title', { code: room.code })}</h1>
-      <div className="grid content-start gap-5">
-        <section className="rounded-tile border-b-6 border-pool-deep bg-pool p-5 text-night">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="font-semibold">{room.name || t('room.code')}</p>
-              <p dir="ltr" className="font-display text-5xl tracking-[0.15em]" data-testid="room-code">
-                {room.code}
-              </p>
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div className="grid content-start gap-5">
+          <section className="rounded-tile border-b-6 border-pool-deep bg-pool p-5 text-night">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="font-semibold">{room.name || t('room.code')}</p>
+                <p dir="ltr" className="font-display text-5xl tracking-[0.15em]" data-testid="room-code">
+                  {room.code}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 text-ink">
+                <Button variant="secondary" onClick={invite}>
+                  <Share2 className="size-5" aria-hidden />
+                  {t('room.invite')}
+                </Button>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2 text-ink">
-              <Button variant="secondary" onClick={invite}>
-                <Share2 className="size-5" aria-hidden />
-                {t('room.invite')}
+            <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+              {t(`room.${room.visibility}`)}
+              {room.locked && (
+                <span className="inline-flex items-center gap-1">
+                  <Lock className="size-4" aria-hidden /> {t('room.locked')}
+                </span>
+              )}
+              <span>{t('room.contentIn', { language: room.locale === 'fa' ? 'فارسی' : 'English' })}</span>
+            </p>
+          </section>
+          <section>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-2xl">
+                {t('room.people')}{' '}
+                <span className="text-muted">
+                  {t('room.seats', { used: n(room.seats.length), capacity: n(room.capacity) })}
+                </span>
+              </h2>
+              {teams && isHost && (
+                <Menu
+                  label={t('room.shuffle')}
+                  trigger={
+                    <>
+                      <Shuffle className="size-5" aria-hidden />
+                      {t('room.shuffle')}
+                    </>
+                  }
+                >
+                  {[2, 3, 4].map((count) => (
+                    <button
+                      key={count}
+                      type="button"
+                      className={menuItemClass}
+                      onClick={() => void run({ type: 'shuffle-teams', count })}
+                    >
+                      {t('room.teamCount', { count })}
+                    </button>
+                  ))}
+                </Menu>
+              )}
+            </div>
+            <ul className="grid gap-2" aria-label={t('room.people')}>
+              {room.seats.map((s) => (
+                <SeatRow
+                  key={s.id}
+                  seat={s}
+                  mine={room.mySeats.includes(s.id)}
+                  isHost={isHost}
+                  teams={teams}
+                  room={room}
+                  run={run}
+                  onReport={() => setReporting(s)}
+                />
+              ))}
+            </ul>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {room.seats.length < room.capacity &&
+                room.mySeats.length < ROOM_LIMITS.maxSeatsPerDevice &&
+                !room.tournamentMatchId && (
+                  <Button variant="secondary" size="sm" onClick={() => setDialog('seat')}>
+                    <Smartphone className="size-5" aria-hidden />
+                    {t('room.addSeat')}
+                  </Button>
+                )}
+              <FriendInvite code={room.code} />
+            </div>
+          </section>
+        </div>
+
+        <div className="grid content-start gap-5">
+          {party && <PartyBar room={room} isHost={isHost} commands={commands} />}
+          <section className="overflow-hidden rounded-tile border-b-4 border-edge bg-surface">
+            {game ? (
+              <>
+                <GameCover id={game.id} className="h-44 w-full sm:h-56" />
+                <div className="grid gap-3 p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-3xl">{game.name}</h2>
+                      <p className="text-muted">{game.tagline}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="quiet" size="sm" onClick={() => setDialog('rules')}>
+                        {t('game.howTo')}
+                      </Button>
+                      {isHost && !fixedGame && (
+                        <Button variant="secondary" size="sm" onClick={() => setDialog('game')}>
+                          {t('room.changeGame')}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <details className="group" open={isHost}>
+                    <summary className="min-h-11 content-center font-display text-xl">{t('room.gameSettings')}</summary>
+                    <div className="pt-2">
+                      <ConfigForm
+                        gameId={game.id}
+                        fields={game.fields}
+                        value={room.config}
+                        disabled={!isHost}
+                        onChange={(config) => void run({ type: 'configure', config })}
+                      />
+                    </div>
+                  </details>
+                </div>
+              </>
+            ) : (
+              <div className="grid justify-items-start gap-3 p-6">
+                <h2 className="text-3xl">{t('room.pickGame')}</h2>
+                <p className="text-muted">{t(isHost ? 'room.pickGameHost' : 'room.pickGameGuest')}</p>
+                {isHost && !party && (
+                  <Button size="lg" onClick={() => setDialog('game')}>
+                    {t('room.chooseGame')}
+                  </Button>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+      <div className="sticky bottom-3 z-10 mt-6 grid gap-2 rounded-tile border-2 border-line bg-bg p-3 shadow-float lg:ms-auto lg:w-[51%]">
+        {isHost ? (
+          <>
+            <p role="status" className="px-1 font-medium">
+              {!game
+                ? t('room.noGame')
+                : short > 0
+                  ? t('room.needMore', { count: short })
+                  : waiting.length
+                    ? t('room.waitingFor', { count: waiting.length })
+                    : t('room.allReady')}
+            </p>
+            <div className="flex gap-2">
+              <Button
+                size="lg"
+                className="flex-1"
+                loading={busy === 'start'}
+                disabled={!game || short > 0 || waiting.length > 0}
+                onClick={() => void run({ type: 'start' })}
+              >
+                {t('room.start')}
+              </Button>
+              <Button variant="secondary" size="lg" onClick={() => setDialog('settings')}>
+                {t('room.settings')}
               </Button>
             </div>
-          </div>
-          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-            {t(`room.${room.visibility}`)}
-            {room.locked && (
-              <span className="inline-flex items-center gap-1">
-                <Lock className="size-4" aria-hidden /> {t('room.locked')}
-              </span>
-            )}
-            <span>{t('room.contentIn', { language: room.locale === 'fa' ? 'فارسی' : 'English' })}</span>
-          </p>
-        </section>
-        <section>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-2xl">
-              {t('room.people')}{' '}
-              <span className="text-muted">
-                {t('room.seats', { used: n(room.seats.length), capacity: n(room.capacity) })}
-              </span>
-            </h2>
-            {teams && isHost && (
-              <Menu
-                label={t('room.shuffle')}
-                trigger={
-                  <>
-                    <Shuffle className="size-5" aria-hidden />
-                    {t('room.shuffle')}
-                  </>
-                }
-              >
-                {[2, 3, 4].map((count) => (
-                  <button
-                    key={count}
-                    type="button"
-                    className={menuItemClass}
-                    onClick={() => void run({ type: 'shuffle-teams', count })}
-                  >
-                    {t('room.teamCount', { count })}
-                  </button>
-                ))}
-              </Menu>
-            )}
-          </div>
-          <ul className="grid gap-2" aria-label={t('room.people')}>
-            {room.seats.map((s) => (
-              <SeatRow
-                key={s.id}
-                seat={s}
-                mine={room.mySeats.includes(s.id)}
-                isHost={isHost}
-                teams={teams}
-                room={room}
-                run={run}
-                onReport={() => setReporting(s)}
-              />
-            ))}
-          </ul>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {room.seats.length < room.capacity &&
-              room.mySeats.length < ROOM_LIMITS.maxSeatsPerDevice &&
-              !room.tournamentMatchId && (
-                <Button variant="secondary" size="sm" onClick={() => setDialog('seat')}>
-                  <Smartphone className="size-5" aria-hidden />
-                  {t('room.addSeat')}
-                </Button>
-              )}
-            <FriendInvite code={room.code} />
-          </div>
-        </section>
-      </div>
-
-      <div className="grid content-start gap-5">
-        {party && <PartyBar room={room} isHost={isHost} commands={commands} />}
-        <section className="overflow-hidden rounded-tile border-b-4 border-edge bg-surface">
-          {game ? (
-            <>
-              <GameCover id={game.id} className="h-44 w-full sm:h-56" />
-              <div className="grid gap-3 p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-3xl">{game.name}</h2>
-                    <p className="text-muted">{game.tagline}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="quiet" size="sm" onClick={() => setDialog('rules')}>
-                      {t('game.howTo')}
-                    </Button>
-                    {isHost && !fixedGame && (
-                      <Button variant="secondary" size="sm" onClick={() => setDialog('game')}>
-                        {t('room.changeGame')}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-                <details className="group" open={isHost}>
-                  <summary className="min-h-11 content-center font-display text-xl">{t('room.gameSettings')}</summary>
-                  <div className="pt-2">
-                    <ConfigForm
-                      gameId={game.id}
-                      fields={game.fields}
-                      value={room.config}
-                      disabled={!isHost}
-                      onChange={(config) => void run({ type: 'configure', config })}
-                    />
-                  </div>
-                </details>
-              </div>
-            </>
-          ) : (
-            <div className="grid justify-items-start gap-3 p-6">
-              <h2 className="text-3xl">{t('room.pickGame')}</h2>
-              <p className="text-muted">{t(isHost ? 'room.pickGameHost' : 'room.pickGameGuest')}</p>
-              {isHost && !party && (
-                <Button size="lg" onClick={() => setDialog('game')}>
-                  {t('room.chooseGame')}
-                </Button>
-              )}
-            </div>
-          )}
-        </section>
-        <div className="sticky bottom-20 z-10 grid gap-2 rounded-tile border-2 border-line bg-bg p-3 shadow-float md:bottom-4">
-          {isHost ? (
-            <>
-              <p role="status" className="px-1 font-medium">
-                {!game
-                  ? t('room.noGame')
-                  : short > 0
-                    ? t('room.needMore', { count: short })
-                    : waiting.length
-                      ? t('room.waitingFor', { count: waiting.length })
-                      : t('room.allReady')}
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  size="lg"
-                  className="flex-1"
-                  loading={busy === 'start'}
-                  disabled={!game || short > 0 || waiting.length > 0}
-                  onClick={() => void run({ type: 'start' })}
-                >
-                  {t('room.start')}
-                </Button>
-                <Button variant="secondary" size="lg" onClick={() => setDialog('settings')}>
-                  {t('room.settings')}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <Button
-              size="lg"
-              variant={mine?.ready ? 'secondary' : 'primary'}
-              aria-pressed={mine?.ready}
-              loading={busy === 'ready'}
-              onClick={() => void run({ type: 'ready', ready: !mine?.ready })}
-            >
-              {mine?.ready && <Check className="size-6" aria-hidden />}
-              {t(mine?.ready ? 'room.youAreReady' : 'room.ready')}
-            </Button>
-          )}
-          <Button variant="quiet" size="sm" onClick={() => void leave()}>
-            <LogOut className="size-5 rtl:-scale-x-100" aria-hidden />
-            {t('room.leave')}
+          </>
+        ) : (
+          <Button
+            size="lg"
+            variant={mine?.ready ? 'secondary' : 'primary'}
+            aria-pressed={mine?.ready}
+            loading={busy === 'ready'}
+            onClick={() => void run({ type: 'ready', ready: !mine?.ready })}
+          >
+            {mine?.ready && <Check className="size-6" aria-hidden />}
+            {t(mine?.ready ? 'room.youAreReady' : 'room.ready')}
           </Button>
-        </div>
+        )}
+        <Button variant="quiet" size="sm" onClick={() => void leave()}>
+          <LogOut className="size-5 rtl:-scale-x-100" aria-hidden />
+          {t('room.leave')}
+        </Button>
       </div>
 
       <Dialog
@@ -370,13 +372,13 @@ function SeatRow({
       {s.ready ? (
         <Badge tone={teams && s.team !== null ? 'neutral' : 'good'}>
           <Check aria-hidden />
-          {t('room.isReady')}
+          <span className={cx(teams && 'sr-only sm:not-sr-only')}>{t('room.isReady')}</span>
         </Badge>
       ) : (
         <Badge>{t('room.notReady')}</Badge>
       )}
       {teams && (isHost || mine) && (
-        <div className="w-28">
+        <div className="w-24 sm:w-28">
           <Select
             label={t('room.teamOf', { name: s.name })}
             hideLabel

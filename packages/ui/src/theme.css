@@ -90,6 +90,10 @@
   --color-glow: var(--glow);
 }
 @layer base {
+  /* Long words and wide children shrink instead of pushing the page sideways. */
+  :where(.grid) > * {
+    min-width: 0;
+  }
   html {
     background: var(--bg);
     color: var(--ink);

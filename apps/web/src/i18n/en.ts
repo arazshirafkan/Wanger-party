@@ -26,7 +26,6 @@ export default {
     save: 'Save',
     saved: 'Saved',
     skip: 'Skip to content',
-    switchLanguage: 'نمایش به فارسی',
     useDark: 'Use dark colours',
     useLight: 'Use light colours',
     you: 'You',

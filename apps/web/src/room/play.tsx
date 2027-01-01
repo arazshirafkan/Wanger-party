@@ -19,7 +19,7 @@ import { GameCover } from '../components/covers.tsx';
 import { useT } from '../lib/i18n.ts';
 import { useCatalog } from '../lib/queries.ts';
 import { cue } from '../lib/sound.ts';
-import { GAME_UI, OPEN_GAMES, OPEN_PHASES } from '../games/index.ts';
+import { COVER_EACH_PHASE, GAME_UI, OPEN_ENDED, OPEN_GAMES, OPEN_PHASES } from '../games/index.ts';
 import type { Action, GameProps } from '../games/kit.tsx';
 import { TEAM_TILE, type RoomProps } from './commands.ts';
 
@@ -49,11 +49,12 @@ export function Play({
   const mine = useMemo(() => room.mySeats.filter((s) => s in game.views), [room.mySeats, game.views]);
   const [chosen, setSeat] = useState(mine[0] ?? '');
   const seat = mine.includes(chosen) ? chosen : (mine[0] ?? '');
-  const [confirmed, setConfirmed] = useState(mine.length > 1 ? '' : seat);
+  const [confirmed, setConfirmed] = useState('');
   const [panel, setPanel] = useState<'scores' | 'end' | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const shared = mine.length > 1;
+  const holder = COVER_EACH_PHASE.has(game.gameId) ? `${seat}/${game.round}/${game.phase}` : seat;
   // Some games and phases show nothing private, so passing the device would only slow people down.
   const together = Boolean(OPEN_PHASES[game.gameId]?.includes(game.phase));
   const open = together || OPEN_GAMES.has(game.gameId);
@@ -61,7 +62,7 @@ export function Play({
   if (shared && together && confirmed) setConfirmed('');
   const wanted = shared && !together ? nextSeat(seat, mine, game.pending) : seat;
   if (wanted !== seat) setSeat(wanted);
-  const curtain = shared && !open && confirmed !== seat;
+  const curtain = shared && !open && confirmed !== holder;
   const myTurn = game.status === 'IN_PROGRESS' && game.pending.includes(seat);
   useEffect(() => {
     if (myTurn) cue('turn');
@@ -114,7 +115,7 @@ export function Play({
       <div className="sticky top-16 z-10 -mx-3 mb-5 flex items-center gap-2 border-b-2 border-line bg-bg px-3 py-2 sm:mx-0 sm:px-0">
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl sm:text-2xl">{meta?.name}</h1>
-          {game.totalRounds > 1 && (
+          {game.totalRounds > 1 && !OPEN_ENDED.has(game.gameId) && (
             <p className="text-sm text-muted" data-testid="round">
               {t('play.round', { round: n(game.round), total: n(game.totalRounds) })}
             </p>
@@ -211,7 +212,7 @@ export function Play({
             <Avatar id={person(seat)?.avatar ?? 'ghost'} size={110} />
             <h2 className="text-4xl">{t('play.passTo', { name: name(seat) })}</h2>
             <p>{t('play.passHint')}</p>
-            <Button size="lg" onClick={() => setConfirmed(seat)}>
+            <Button size="lg" onClick={() => setConfirmed(holder)}>
               <Hand className="size-6" aria-hidden />
               {t('play.iAm', { name: name(seat) })}
             </Button>

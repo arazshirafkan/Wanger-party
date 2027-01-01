@@ -65,7 +65,9 @@ export default function Mafia(p: GameProps<View>) {
             onClick={() => setPicked({ step: game.step, id })}
             className={cx(
               'flex min-h-16 w-full items-center gap-2 rounded-2xl border-b-4 px-3 text-start font-semibold',
-              target === id ? 'border-marigold-deep bg-marigold text-night' : 'border-line bg-surface hover:bg-sunken',
+              target === id
+                ? 'border-marigold-deep bg-marigold text-night'
+                : 'border-line bg-surface inset-ring-2 inset-ring-line hover:bg-sunken',
             )}
           >
             <Avatar id={p.avatar(id)} size={38} />

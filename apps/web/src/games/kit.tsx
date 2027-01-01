@@ -89,7 +89,7 @@ export function Option({
             ? 'border-persimmon-deep bg-persimmon text-night'
             : selected
               ? 'border-marigold-deep bg-marigold text-night'
-              : 'border-line bg-surface enabled:hover:bg-sunken',
+              : 'border-line bg-surface inset-ring-2 inset-ring-line enabled:hover:bg-sunken',
       )}
     >
       {mark && (

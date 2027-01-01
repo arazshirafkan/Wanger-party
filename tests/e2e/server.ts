@@ -4,8 +4,9 @@ import { connect, runMigrations, seed } from '@wanger/database';
 import pg from 'pg';
 import { ADMIN_URL, urlFor } from '../integration/global-setup.ts';
 
-const DATABASE = 'wanger_e2e';
 const port = process.env.E2E_PORT ?? '4100';
+// One database per port, so two halves of the suite can run side by side.
+const DATABASE = `wanger_e2e_${Number(port)}`;
 const admin = new pg.Client(ADMIN_URL);
 await admin.connect();
 await admin.query(`drop database if exists ${DATABASE} with (force)`);

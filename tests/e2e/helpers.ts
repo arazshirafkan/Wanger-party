@@ -8,6 +8,8 @@ export { expect };
 const NOISE = /WebSocket connection to|net::ERR_INTERNET_DISCONNECTED|status of 4\d\d/;
 export const test = base.extend<{ problems: string[]; device: (o?: DeviceOptions) => Promise<Page> }>({
   problems: [
+    // Playwright needs the destructuring pattern, even when nothing is used.
+    // eslint-disable-next-line no-empty-pattern
     async ({}, use) => {
       const problems: string[] = [];
       await use(problems);
