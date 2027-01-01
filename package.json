@@ -1,0 +1,52 @@
+{
+  "name": "wanger-party",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @wanger/api --filter @wanger/web dev",
+    "build": "pnpm --filter @wanger/web build && pnpm --filter @wanger/api build",
+    "start": "node apps/api/dist/server.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit --project web",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "test:load": "tsx tests/load/rooms.ts",
+    "db:generate": "pnpm --filter @wanger/database generate",
+    "db:migrate": "pnpm --filter @wanger/database migrate",
+    "db:seed": "pnpm --filter @wanger/database seed",
+    "db:check": "pnpm --filter @wanger/database check"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.20.8",
+    "@types/ws": "^8.18.2",
+    "@wanger/database": "workspace:*",
+    "@wanger/game-content": "workspace:*",
+    "@wanger/game-engine": "workspace:*",
+    "@wanger/shared": "workspace:*",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.18",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2",
+    "ws": "^8.23.4"
+  }
+}

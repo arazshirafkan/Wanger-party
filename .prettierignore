@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist
+database/migrations
+packages/game-content/src/packs
+playwright-report
+test-results

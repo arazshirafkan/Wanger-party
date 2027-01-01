@@ -1,0 +1,37 @@
+{
+  "name": "@wanger/web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource-variable/vazirmatn": "^6.0.2",
+    "@fontsource/lalezar": "^6.0.2",
+    "@tanstack/react-query": "^5.109.0",
+    "@wanger/game-engine": "workspace:*",
+    "@wanger/shared": "workspace:*",
+    "@wanger/ui": "workspace:*",
+    "i18next": "^27.2.17",
+    "lucide-react": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.5",
+    "react-router": "^8.5.5",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6"
+  }
+}

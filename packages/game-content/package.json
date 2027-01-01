@@ -1,0 +1,19 @@
+{
+  "name": "@wanger/game-content",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@wanger/game-engine": "workspace:*",
+    "@wanger/shared": "workspace:*",
+    "dictionary-fa": "^2.0.0",
+    "word-list": "^4.1.0"
+  },
+  "sideEffects": false
+}
