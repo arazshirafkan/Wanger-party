@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Wanger Party</title>
+    <meta
+      name="description"
+      content="Party games for friends and family, on one screen or many. In English and Persian."
+    />
+    <meta name="theme-color" content="#eef4f1" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Applies language, direction and theme before the first paint. External because the CSP forbids inline scripts. -->
+    <script src="/boot.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Wanger Party needs JavaScript. / برای اجرای ونگر پارتی، جاوااسکریپت لازم است.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
