@@ -14,6 +14,8 @@ No outside party has audited this. What follows is implemented, and the points m
 
 - The server holds the state. Scores, roles and answers from a client are never read. ✓
 - Snapshots are built per seat; tests search other players' traffic for hidden values. ✓
+- A television (`/tv/CODE`) needs only the room code. It receives what every player may see, and can send nothing. ✓
+- Question packs can be read and changed only by their owner; not even administrators open them through the admin area. ✓
 - Moves are tied to a seat, a unique id and a phase, which stops impersonation, replays and late moves. ✓
 
 **Web**
@@ -48,7 +50,8 @@ No outside party has audited this. What follows is implemented, and the points m
 ## Privacy
 
 Collected: email and password hash for accounts, chosen name and avatar, game results, device name and last use per
-session. Usage counters have no user ids. There are no trackers and no third-party requests. People can delete their
+session. Usage counters have no user ids. There are no trackers and no third-party requests. If the operator sets
+`ERROR_WEBHOOK_URL`, error messages with the page path, cleaned of addresses and codes, go to that service. People can delete their
 account in Settings; past results stay without their name.
 
 The privacy and terms pages describe what the software does. **They have not been reviewed by a lawyer**, and no compliance

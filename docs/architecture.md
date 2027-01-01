@@ -32,6 +32,9 @@ of moves in tests. Games carry a version.
 Session states: `CREATED → WAITING_FOR_PLAYERS → READY → STARTING → IN_PROGRESS ⇄ PAUSED / ROUND_COMPLETED → COMPLETED`,
 or `CANCELLED` / `EXPIRED`.
 
+**Shared screens.** A television is a seat that belongs to nobody (`SCREEN`). It gets the view of someone who holds no
+secrets, and tests check this for every game.
+
 ## Rooms
 
 A room lives in memory in one process and is written to PostgreSQL at most once a second while it changes, and on shutdown.
@@ -46,7 +49,7 @@ means routing each room to one owner; see [ADR 3](decisions/0003-rooms-in-memory
 
 ## Data
 
-41 tables in `database/src/schema.ts`: accounts and sessions; catalog and content; rooms, sessions, rounds and scores;
+42 tables in `database/src/schema.ts`: accounts and sessions; catalog and content; rooms, sessions, rounds and scores;
 friends, blocks, groups; tournaments; reports, moderation, audit; flags and daily counters. Migrations are generated,
 committed and applied in order under a lock.
 

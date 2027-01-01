@@ -2,7 +2,7 @@
 
 Status: accepted
 
-**Context.** Fifteen games must be fair, testable and resumable, with hidden information.
+**Context.** Many games must be fair, testable and resumable, with hidden information.
 
 **Decision.** A game is a set of pure functions over a serialisable state. Time and randomness are passed in. Clients receive a view per seat.
 

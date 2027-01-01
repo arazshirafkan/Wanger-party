@@ -3,9 +3,10 @@
 Party games in the browser, in English and Persian. Open a room, send the link, play. Everyone can use their own
 device, or pass one around.
 
-- **15 games**, all playable from lobby to rematch: [docs/games.md](docs/games.md)
+- **19 games**, all playable from lobby to rematch: [docs/games.md](docs/games.md)
 - **Rooms** with codes and links, teams, host controls, pause, reconnection and host takeover
 - **Party night** (a mixed plan with one running score) and **tournaments**
+- **Television view**, QR invitations, your own question packs, installable on a phone
 - Guests play at once; accounts add history, achievements, friends and groups
 - Full right-to-left Persian, light and dark, keyboard use, reduced motion
 - An admin area for content, reports, users, live rooms, features and the audit log

@@ -15,7 +15,8 @@ administrator, a room surviving a restart, and the read-only file system were ch
 `.env.example` explains each variable. Production needs `DATABASE_URL`, `PUBLIC_URL` (https) and `COOKIE_SECRET` (32+
 characters). Behind a proxy set `TRUST_PROXY`, otherwise every visitor shares one rate limit. Without `SMTP_URL` password
 recovery and email confirmation are unavailable. Google sign-in needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, with
-`<PUBLIC_URL>/api/auth/google/callback` as the redirect address.
+`<PUBLIC_URL>/api/auth/google/callback` as the redirect address. `ERROR_WEBHOOK_URL` receives unexpected errors as JSON, for
+alerts or an error tracker; only a local stand-in has been tried.
 
 ## One server with Docker Compose
 

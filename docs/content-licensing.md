@@ -8,6 +8,7 @@
 | English word list                                       | `word-list`                                                                                        | MIT                           |
 | Persian dictionary                                      | Lilak, through `dictionary-fa`                                                                     | Apache-2.0, shipped beside it |
 | Figtree, Vazirmatn, Lalezar                             | Fontsource                                                                                         | SIL Open Font Licence 1.1     |
+| QR codes                                                | `uqr`                                                                                              | MIT                           |
 | Interface icons                                         | Lucide                                                                                             | ISC                           |
 
 The games are traditional party games or general formats, under descriptive names, with no artwork or text from commercial
