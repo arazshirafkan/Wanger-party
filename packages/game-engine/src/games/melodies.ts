@@ -3,7 +3,7 @@ import type { Locale } from '@wanger/shared';
 /**
  * Melodies written out as note data and synthesized in the browser, so no
  * recording is ever shipped. Every composition listed is in the public domain;
- * sources are recorded in docs/games/content-licensing.md.
+ * sources are recorded in docs/content-licensing.md.
  * Format: "C4:1" is a note and its length in beats; "-" is a rest.
  */
 export interface Melody {
